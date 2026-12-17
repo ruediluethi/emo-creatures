@@ -33,6 +33,12 @@ async function fetchAction(gameId, action) {
 				name: creature.card_template.name,
 				imageUrl: `/media/cards/${creature.card_template.index.toString().padStart(3, "0")}_${creature.card_template.name}.png`,
 			})),
+			(data.last_turn_actions ?? []).map((action) => ({
+				turnNumber: action.turn_number,
+				action: action.action,
+				attr: action.attr,
+				result: action.result,
+			})),
 		];
 	} catch (err) {
 		console.error(err);
@@ -94,10 +100,20 @@ export default function Game({ gameId, playerName }) {
 	// };
 
 	const handleEndTurn = () => {
-		fetchAction(gameId, "end-turn").then(([hand, field, opponentField]) => {
-			setHand(hand);
-			setField(field);
-			setOpponentField(opponentField);
+		fetchAction(gameId, "end-turn").then(([hand, field, opponentField, lastTurnActions]) => {
+			
+			for (const action of lastTurnActions) {
+				if (action.action === "attack") {
+					const { attackerId, targetId } = action.result;
+					
+				}
+				console.log(action);
+			}
+			
+			// setHand(hand);
+			// setField(field);
+			// setOpponentField(opponentField);
+			console.log(lastTurnActions);
 		});
 	};
 

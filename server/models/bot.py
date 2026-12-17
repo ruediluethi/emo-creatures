@@ -18,9 +18,9 @@ class Bot(Player):
         creature = game.play_creature(card.instance_id)
 
         # attack a random opponent creature if possible
-        # if game.opponent_player.field:
-        #     target = random.choice(game.opponent_player.field)
-        #     print(creature.instance_id, 0, target.instance_id)
-        #     game.attack(creature.instance_id, 0, target.instance_id)
+        if game.opponent_player.field:
+            target = random.choice(game.opponent_player.field)
+            print(creature.instance_id, 0, target.instance_id)
+            game.attack(creature.instance_id, target.instance_id, 0)
 
         game.end_turn()

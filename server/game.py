@@ -72,7 +72,11 @@ class Game:
             self.log.append({
                 "turn_number": self.turn_number,
                 "action": "attack",
-                "attr": [attacker_id, attack_index, defender_id],
+                "attr": [attacker_id, defender_id, attack_index],
+                "result": {
+                    "current_field": self.current_player.field,
+                    "opponent_field": self.opponent_player.field
+                }
             })
 
     def end_turn(self) -> None:
@@ -85,6 +89,12 @@ class Game:
         Returns:
             None
         """
+        # log the end of the turn
+        self.log.append({
+            "turn_number": self.turn_number,
+            "action": "end_turn",
+            "attr": [self.current_player.display_name],
+        })
         # increment the turn number
         self.turn_number += 1
         # switch the current and opponent players
@@ -94,9 +104,11 @@ class Game:
         else:
             self.current_player = self.player_a
             self.opponent_player = self.player_b
+
+        # log the start of the new turn
         self.log.append({
             "turn_number": self.turn_number,
-            "action": "end_turn",
+            "action": "new_turn",
             "attr": [self.current_player.display_name],
         })
         # at the start of the new turn, the current player draws a card

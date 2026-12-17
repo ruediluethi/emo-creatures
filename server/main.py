@@ -106,11 +106,14 @@ def end_turn(game_id: str):
 
     game.end_turn()
 
+    last_turn_actions = [item for item in game.log if item['turn_number'] == game.turn_number - 1]
+
     
     return {
         "hand": game.current_player.hand,
         "field": game.current_player.field,
         "opponent_field": game.opponent_player.field,
+        "last_turn_actions": last_turn_actions
     }
 
 if FRONTEND_DIST.exists():
