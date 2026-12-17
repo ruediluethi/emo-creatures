@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -12,20 +13,29 @@ class Game:
     player_a: Player
     player_b: Player
     game_id: str = field(default_factory=lambda: random_hex(UUID_LENGTH))
+    turn_number: int = 1 # needs to be here before init=False (__post_init__)
     current_player: Player = field(init=False)
     opponent_player: Player = field(init=False)
-    turn_number: int = 1
     log: list[dict[str, Any]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.current_player = self.player_a
         self.opponent_player = self.player_b
+        self.log_action("turn_started", [self.current_player.display_name])
+        self.current_player.on_turn_started(self)
+
+    def log_action(self, action: str, attr: list[Any], additional_result: dict[str, Any] | None = None) -> None:
         self.log.append({
             "turn_number": self.turn_number,
-            "action": "turn_started",
-            "attr": [self.current_player.display_name],
+            "action": action,
+            "attr": attr,
+            "result": {
+                "current_field": deepcopy(self.current_player.field),
+                "opponent_field": deepcopy(self.opponent_player.field)
+            }
         })
-        self.current_player.on_turn_started(self)
+        if additional_result:
+            self.log[-1]["result"].update(additional_result)
 
     
     def play_creature(self, card_id: str) -> None:
@@ -40,11 +50,7 @@ class Game:
         """
         creature = self.current_player.play_creature(card_id)
         if creature is not None:
-            self.log.append({
-                "turn_number": self.turn_number,
-                "action": "play_creature",
-                "attr": [card_id],
-            })
+            self.log_action("play_creature", [card_id])
         return creature
 
     def attack(self, attacker_id: str, defender_id: str, attack_index: int = 0) -> None:
@@ -62,21 +68,21 @@ class Game:
         attacker = next((c for c in self.current_player.field if c.instance_id == attacker_id), None)
         defender = next((c for c in self.opponent_player.field if c.instance_id == defender_id), None)
         if attacker and defender:
+            attacker_survived = True
+            defender_survived = True
             # Check if the attack is strong enough to defeat the defender
             if attacker.attacks[attack_index].damage >= defender.defense:
                 self.opponent_player.field.remove(defender)
+                defender_survived = False
             # the defender strikes back
             # use always the first (fast) attack for defense
             if defender.attacks[0].damage >= attacker.defense:
                 self.current_player.field.remove(attacker)
-            self.log.append({
-                "turn_number": self.turn_number,
-                "action": "attack",
-                "attr": [attacker_id, defender_id, attack_index],
-                "result": {
-                    "current_field": self.current_player.field,
-                    "opponent_field": self.opponent_player.field
-                }
+                attacker_survived = False
+
+            self.log_action("attack", [attacker_id, defender_id, attack_index], {
+                "attacker_survived": attacker_survived, 
+                "defender_survived": defender_survived
             })
 
     def end_turn(self) -> None:
@@ -90,11 +96,7 @@ class Game:
             None
         """
         # log the end of the turn
-        self.log.append({
-            "turn_number": self.turn_number,
-            "action": "end_turn",
-            "attr": [self.current_player.display_name],
-        })
+        self.log_action("end_turn", [self.current_player.display_name])
         # increment the turn number
         self.turn_number += 1
         # switch the current and opponent players
@@ -106,11 +108,7 @@ class Game:
             self.opponent_player = self.player_b
 
         # log the start of the new turn
-        self.log.append({
-            "turn_number": self.turn_number,
-            "action": "new_turn",
-            "attr": [self.current_player.display_name],
-        })
+        self.log_action("new_turn", [self.current_player.display_name])
         # at the start of the new turn, the current player draws a card
         self.current_player.draw(1)
         # notify the current player that their turn has started

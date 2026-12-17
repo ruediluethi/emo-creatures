@@ -95,6 +95,7 @@ def attack(game_id: str, attacker_id: str, target_id: str):
     return {
         "field": game.current_player.field,
         "opponent_field": game.opponent_player.field,
+        "last_actions": [game.log[-1]]
     }
 
 
@@ -113,7 +114,7 @@ def end_turn(game_id: str):
         "hand": game.current_player.hand,
         "field": game.current_player.field,
         "opponent_field": game.opponent_player.field,
-        "last_turn_actions": last_turn_actions
+        "last_actions": last_turn_actions
     }
 
 if FRONTEND_DIST.exists():

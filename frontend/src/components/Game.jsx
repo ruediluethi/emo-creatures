@@ -9,6 +9,8 @@ import CardFace from "./CardFace.jsx";
 import { drawRandomCard } from "../data/cardTemplates.js";
 import { API_BASE } from "../App.jsx";
 
+const ATTACK_ANIMATION_DURATION = 500;
+const CARD_ENTER_ANIMATION_DURATION = 500;
 
 async function fetchAction(gameId, action) {
 	try {
@@ -17,27 +19,28 @@ async function fetchAction(gameId, action) {
 			throw new Error("Failed to fetch hand");
 		}
 		const data = await response.json();
+		const mapField = (creature) => ({ 
+			id: creature.instance_id,
+			name: creature.card_template.name,
+			imageUrl: `/media/cards/${creature.card_template.index.toString().padStart(3, "0")}_${creature.card_template.name}.png`,
+		});
 		return [
 			(data.hand ?? []).map((card) => ({ 
 				id: card.instance_id,
 				name: card.name,
 				imageUrl: `/media/cards/${card.index.toString().padStart(3, "0")}_${card.name}.png`,
 			})),
-			(data.field ?? []).map((creature) => ({ 
-				id: creature.instance_id,
-				name: creature.card_template.name,
-				imageUrl: `/media/cards/${creature.card_template.index.toString().padStart(3, "0")}_${creature.card_template.name}.png`,
-			})),
-			(data.opponent_field ?? []).map((creature) => ({ 
-				id: creature.instance_id,
-				name: creature.card_template.name,
-				imageUrl: `/media/cards/${creature.card_template.index.toString().padStart(3, "0")}_${creature.card_template.name}.png`,
-			})),
-			(data.last_turn_actions ?? []).map((action) => ({
+			(data.field ?? []).map(mapField),
+			(data.opponent_field ?? []).map(mapField),
+			(data.last_actions ?? []).map((action) => ({
 				turnNumber: action.turn_number,
 				action: action.action,
 				attr: action.attr,
-				result: action.result,
+				result: {
+					...action.result,
+					currentField: (action.result.current_field ?? []).map(mapField),
+					opponentField: (action.result.opponent_field ?? []).map(mapField),
+				},
 			})),
 		];
 	} catch (err) {
@@ -85,7 +88,12 @@ export default function Game({ gameId, playerName }) {
 
 	// Transiente visuelle Angriffs-Rückmeldung, nicht Teil des
 	// eigentlichen Spielzustands — läuft nach kurzer Zeit automatisch ab.
-	const [attackFlash, setAttackFlash] = useState(null); // { attackerId, targetId }
+	const [attackFlashCardId, setAttackFlashCardId] = useState(null); // { attackerId, targetId }
+	const [defenseFlashCardId, setDefenseFlashCardId] = useState(null); // { defenderId, attackerId }
+	const [opponentDyingCardId, setOpponentDyingCardId] = useState(null); // { attackerId }
+	const [playerDyingCardId, setPlayerDyingCardId] = useState(null); // { defenderId }
+	const [isOpponentTurn, setIsOpponentTurn] = useState(false);
+
 
 	const sensors = useSensors(
 		useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -99,22 +107,51 @@ export default function Game({ gameId, playerName }) {
 	// 	});
 	// };
 
-	const handleEndTurn = () => {
-		fetchAction(gameId, "end-turn").then(([hand, field, opponentField, lastTurnActions]) => {
-			
-			for (const action of lastTurnActions) {
-				if (action.action === "attack") {
-					const { attackerId, targetId } = action.result;
-					
+	const handleEndTurn = async () => {
+		const [handNew, fieldNew, opponentFieldNew, lastActions] = await fetchAction(gameId, "end-turn");
+    
+		setIsOpponentTurn(true); // after ending the turn, it becomes the opponent's turn
+		for (const action of lastActions) {
+			if (action.action === "play_creature") {
+				console.log('play_creature action', action);
+				setOpponentField(action.result.currentField); // its the opponent's turn, so the current field is the opponent's field
+				await new Promise(resolve => setTimeout(resolve, CARD_ENTER_ANIMATION_DURATION)); 
+
+			}else if (action.action === "attack") {
+				console.log('attack action', action);
+
+				setAttackFlashCardId(action.attr[0]);
+				setDefenseFlashCardId(action.attr[1]);
+				window.setTimeout(() => {
+					setAttackFlashCardId(null);
+					setDefenseFlashCardId(null);
+				}, ATTACK_ANIMATION_DURATION);
+
+				if (action.result.attacker_survived === false) {
+					setOpponentDyingCardId(action.attr[0]);
 				}
-				console.log(action);
+				if (action.result.defender_survived === false) {
+					setPlayerDyingCardId(action.attr[1]);
+				}
+				// window.setTimeout(() => {
+				// 	setPlayerDyingCardId(null);
+				// 	setOpponentDyingCardId(null);
+				// }, ATTACK_ANIMATION_DURATION);
+
+				await new Promise(resolve => setTimeout(resolve, ATTACK_ANIMATION_DURATION));
+
+				setField(action.result.opponentField);
+				setOpponentField(action.result.currentField);
+
+			}else{
+				console.log('other action', action);
 			}
-			
-			// setHand(hand);
-			// setField(field);
-			// setOpponentField(opponentField);
-			console.log(lastTurnActions);
-		});
+		}
+		
+		setHand(handNew);
+		setField(fieldNew);
+		setOpponentField(opponentFieldNew);
+		setIsOpponentTurn(false); // after updating the fields, it becomes the player's turn again
 	};
 
 	const handleDragStart = (event) => {
@@ -135,7 +172,7 @@ export default function Game({ gameId, playerName }) {
 		setIsOverField(event.over?.id === "field");
 	};
 
-	const handleDragEnd = (event) => {
+	const handleDragEnd = async (event) => {
 		const { active, over } = event;
 		const source = activeSource;
 		setActiveCard(null);
@@ -163,15 +200,37 @@ export default function Game({ gameId, playerName }) {
 		if (source === "playerFieldCard" && over.data.current?.type === "opponentCreature") {
 			const targetId = over.data.current.card.id;
 			// remove it from the field for now
-			setField((prev) => prev.filter((c) => c.id !== active.id));
+			// setField((prev) => prev.filter((c) => c.id !== active.id));
 			// animation
-			setAttackFlash({ attackerId: active.id, targetId });
-			window.setTimeout(() => setAttackFlash(null), 320);
 
-			fetchAction(gameId, "attack/" + active.id + "/" + targetId).then(([hand, field, opponentField]) => {
-				setField(field);
-				setOpponentField(opponentField);
+			setAttackFlashCardId(active.id);
+			setDefenseFlashCardId(targetId);
+			window.setTimeout(() => {
+				setAttackFlashCardId(null);
+				setDefenseFlashCardId(null);
+			}, ATTACK_ANIMATION_DURATION);
+
+			fetchAction(gameId, "attack/" + active.id + "/" + targetId).then(([hand, field, opponentField, lastActions]) => {
+				
+				const action = lastActions[0];
+				if (action.result.attacker_survived === false) {
+					setPlayerDyingCardId(active.id);
+				}
+				if (action.result.defender_survived === false) {
+					setOpponentDyingCardId(targetId);
+				}
+				window.setTimeout(() => {
+					// setPlayerDyingCardId(null);
+					// setOpponentDyingCardId(null);
+
+					setField(field);
+					setOpponentField(opponentField);
+				}, ATTACK_ANIMATION_DURATION);
 			});
+
+			
+			// await new Promise(resolve => setTimeout(resolve, ATTACK_ANIMATION_DURATION)); 
+
 		}
 	};
 
@@ -196,7 +255,12 @@ export default function Game({ gameId, playerName }) {
 			<div className="relative flex h-screen w-full flex-col overflow-hidden bg-[radial-gradient(ellipse_at_50%_50%,_#e2e2e2_0%,_#e2e2e2_50%,_#a5a5a5_100%)] text-white">
 				{/* Gegnerbereich */}
 				<div className="flex h-2/5 min-h-0 flex-col items-center justify-end gap-3 overflow-hidden pb-6">
-					<OpponentField cards={opponentField} hitCardId={attackFlash?.targetId ?? null} />
+					<OpponentField 
+						cards={opponentField} 
+						hitCardId={defenseFlashCardId}
+						attackingCardId={attackFlashCardId}
+						dyingCardId={opponentDyingCardId}
+					/>
 				</div>
 
 				{/* Trennlinie zwischen den Spielhälften */}
@@ -207,7 +271,9 @@ export default function Game({ gameId, playerName }) {
 					<Field
 						cards={field}
 						previewCard={isOverField ? activeCard : null}
-						attackingCardId={attackFlash?.attackerId ?? null}
+						hitCardId={defenseFlashCardId}
+						attackingCardId={attackFlashCardId}
+						dyingCardId={playerDyingCardId}
 					/>
 				</div>
 			</div>
@@ -220,9 +286,11 @@ export default function Game({ gameId, playerName }) {
 				{/* <DeckButton onDraw={handleDraw} /> */}
 			</div>
 
-			<div className="fixed top-0 left-1/2 z-20 flex -translate-x-1/2 items-end justify-center gap-6 px-6 pt-1">
-				<DebugAddOpponentCardButton onAdd={handleEndTurn} />
-			</div>
+			{!isOpponentTurn && (
+				<div className="fixed top-0 left-1/2 z-20 flex -translate-x-1/2 items-end justify-center gap-6 px-6 pt-1">
+					<DebugAddOpponentCardButton onAdd={handleEndTurn} />
+				</div>
+			)}
 
 			<DragOverlay dropAnimation={null}>
 			{activeCard ? (

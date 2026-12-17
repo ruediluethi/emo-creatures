@@ -5,7 +5,8 @@ WORKDIR /app
 COPY server/requirements.txt ./server/requirements.txt
 RUN pip install --no-cache-dir -r ./server/requirements.txt
 
-COPY server/main.py ./server/main.py
+COPY server/ ./server/
+COPY cards/cards.json ./cards/cards.json
 COPY frontend/public ./frontend/public
 COPY frontend/dist ./frontend/dist
 

@@ -9,7 +9,13 @@ import PlayerFieldCard from "./PlayerFieldCard.jsx";
  * hartnäckigen Flash-Bug verursacht). Reine CSS-Keyframe (.card-enter)
  * für den Eintritt, sonst nichts.
  */
-export default function Field({ cards, previewCard = null, attackingCardId = null }) {
+export default function Field({ 
+  cards, 
+  previewCard = null, 
+  hitCardId = null, 
+  attackingCardId = null,
+  dyingCardId = null,
+ }) {
   const { setNodeRef, isOver } = useDroppable({ id: "field" });
 
   return (
@@ -35,7 +41,12 @@ export default function Field({ cards, previewCard = null, attackingCardId = nul
         )}
         {cards.map((card) => (
           <div key={card.id} className="card-enter">
-            <PlayerFieldCard card={card} isAttacking={card.id === attackingCardId} />
+            <PlayerFieldCard 
+              card={card} 
+              isAttacking={card.id === attackingCardId} 
+              isHit={card.id === hitCardId} 
+              isDying={card.id === dyingCardId} 
+            />
           </div>
         ))}
 

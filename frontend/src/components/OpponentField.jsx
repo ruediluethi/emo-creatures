@@ -5,7 +5,12 @@ import OpponentFieldCard from "./OpponentFieldCard.jsx";
 // weil ein Angriff eine bestimmte Kreatur trifft, nicht "das Feld"
 // allgemein. Kein Framer Motion, gleiches CSS-Keyframe-Muster wie
 // Hand/Field.
-export default function OpponentField({ cards, hitCardId = null }) {
+export default function OpponentField({ 
+  cards, 
+  hitCardId = null, 
+  attackingCardId = null,
+  dyingCardId = null,
+}) {
   return (
     <div className="flex min-h-[150px] w-full items-end justify-center">
       <div className="flex gap-3 rounded-2xl px-4 py-3">
@@ -16,7 +21,12 @@ export default function OpponentField({ cards, hitCardId = null }) {
         )}
         {cards.map((card) => (
           <div key={card.id} className="card-enter">
-            <OpponentFieldCard card={card} isHit={card.id === hitCardId} />
+            <OpponentFieldCard 
+              card={card} 
+              isHit={card.id === hitCardId} 
+              isAttacking={card.id === attackingCardId} 
+              isDying={card.id === dyingCardId}
+            />
           </div>
         ))}
       </div>
