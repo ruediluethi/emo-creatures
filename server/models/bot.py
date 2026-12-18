@@ -14,12 +14,19 @@ class Bot(Player):
         if not self.hand:
             return
 
+        # play random card
         card = random.choice(self.hand)
         creature = game.play_creature(card.instance_id)
 
+        for c in game.current_player.field:
+            print(c.instance_id, c.card_template.name, c.cooldown)
+
+        # but played card has cooldown, so search for another available attacker
+        available_attacker = [c for c in game.current_player.field if not c.cooldown]
         # attack a random opponent creature if possible
-        if game.opponent_player.field:
+        if game.opponent_player.field and available_attacker:
+            attacker = random.choice(available_attacker)
             target = random.choice(game.opponent_player.field)
-            game.attack(creature.instance_id, target.instance_id, 0)
+            game.attack(attacker.instance_id, target.instance_id, 0)
 
         game.end_turn()

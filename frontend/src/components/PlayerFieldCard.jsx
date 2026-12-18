@@ -9,6 +9,7 @@ export default function PlayerFieldCard({ card, isAttacking = false, isHit = fal
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: card.id,
     data: { type: "playerFieldCard", card },
+    disabled: card.coolDown,
   });
 
   return (

@@ -23,6 +23,10 @@ async function fetchAction(gameId, action) {
 			id: creature.instance_id,
 			name: creature.card_template.name,
 			imageUrl: `/media/cards/${creature.card_template.index.toString().padStart(3, "0")}_${creature.card_template.name}.png`,
+			coolDown: creature.cooldown,
+			types: creature.types,
+			defense: creature.defense,
+			attacks: creature.attacks
 		});
 		return [
 			(data.hand ?? []).map((card) => ({ 

@@ -40,7 +40,7 @@ export default function Field({
           </div>
         )}
         {cards.map((card) => (
-          <div key={card.id} className="card-enter">
+          <div key={card.id}>
             <PlayerFieldCard 
               card={card} 
               isAttacking={card.id === attackingCardId} 

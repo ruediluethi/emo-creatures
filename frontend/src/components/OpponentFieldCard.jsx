@@ -1,4 +1,5 @@
-import { useDroppable } from "@dnd-kit/core";
+import { useDroppable, useDndContext } from "@dnd-kit/core";
+import { useState, useEffect } from "react";
 import CardFace from "./CardFace.jsx";
 
 // Jede Gegnerkarte ist ihr EIGENES Drop-Ziel (nicht nur die ganze
@@ -12,6 +13,33 @@ export default function OpponentFieldCard({ card, isHit = false, isAttacking = f
     data: { type: "opponentCreature", card },
   });
 
+  const { active } = useDndContext();
+
+  // const [hoveredCard, setHoveredCard] = useState(null);
+  const [attackInfo, setAttackInfo] = useState(null);
+  useEffect(() => {
+    if (!isOver) {
+      setAttackInfo(null);
+      return;
+    }
+    if (active?.data?.current?.card?.id) {
+
+      setAttackInfo({ 
+        defense: card.defense,
+        attack: active?.data?.current?.card?.attacks?.[0]?.damage ?? 0,
+        attackerType: active?.data?.current?.card?.attacks?.[0]?.type ?? null,
+        strikeBack: card.attacks?.[0]?.damage ?? 0,
+        attackDefense: active?.data?.current?.card?.defense ?? 0,
+        defenderType: card.attacks?.[0]?.type ?? null
+      });
+      console.log(card, active?.data?.current?.card);
+      // setAttackInfo({ attackerId: active.data.current.card.id, targetId: card.id });
+    } else {
+      setAttackInfo(null);
+    }
+  }, [isOver, active?.data?.current?.card?.id]);
+
+
   return (
     <div
       ref={setNodeRef}
@@ -24,7 +52,7 @@ export default function OpponentFieldCard({ card, isHit = false, isAttacking = f
 
       }}
     >
-      <CardFace card={card} isOverOpponentCard={isOver} />
+      <CardFace card={card} isOverOpponentCard={isOver} attackInfo={attackInfo} />
     </div>
   );
 }

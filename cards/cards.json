@@ -146,6 +146,16 @@
             "energy": 1,
             "advantage": 1
         }
+    ],
+    "evolution": [
+        {
+            "index": 6,
+            "name": "Spinfli"
+        },
+        {
+            "index": 7,
+            "name": "Schleggach"
+        }
     ]
 },{
     "index": 7,
@@ -167,6 +177,16 @@
             "damage": 2,
             "energy": 1,
             "advantage": 1
+        }
+    ],
+    "evolution": [
+        {
+            "index": 6,
+            "name": "Spinfli"
+        },
+        {
+            "index": 7,
+            "name": "Schleggach"
         }
     ]
 },{

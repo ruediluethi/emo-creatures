@@ -71,6 +71,7 @@ class CreatureCard(Card):
     index: int = -1
     stage: int = 1
     defense: int = 0
+    types: list[EmotionType] = field(default_factory=lambda: [EmotionType.HAPPY])
     attacks: list[Attack] = field(default_factory=list)
 
     # evolves_from_index: int | None = None # TODO
@@ -86,11 +87,27 @@ class CreatureCard(Card):
             index=int(data.get("index", -1)),
             stage=int(data.get("stage", 1)),
             defense=int(data.get("defense", 0)),
+            types=[EmotionType(t) for t in data["type"]],
             attacks=[Attack.from_dict(a) for a in data.get("attacks", [])],
         )
 
 
 class CardsPool:
+    _instance = None
+    _cards = None
+    
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        return cls._instance
+    
+    @classmethod
+    def _load_cards(cls) -> list[dict]:
+        if cls._cards is None:
+            with cls._resolve_cards_path().open("r", encoding="utf-8") as fh:
+                cls._cards = json.load(fh)
+        return cls._cards
+    
     @staticmethod
     def _resolve_cards_path() -> Path:
         candidates = [
@@ -103,12 +120,14 @@ class CardsPool:
                 return candidate
         raise FileNotFoundError("cards.json not found")
 
-    @staticmethod
-    def create_random_deck(size: int) -> list[CreatureCard]:
-        with CardsPool._resolve_cards_path().open("r", encoding="utf-8") as fh:
-            raw_cards = json.load(fh)
-
+    @classmethod
+    def create_random_deck(cls, size: int) -> list[CreatureCard]:
+        raw_cards = cls._load_cards()
         return [
             CreatureCard.from_dict(random.choice(raw_cards))
             for _ in range(size)
         ]
+    
+    @classmethod
+    def get_all_cards(cls) -> list[dict]:
+        return cls._load_cards()

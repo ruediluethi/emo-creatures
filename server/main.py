@@ -39,6 +39,8 @@ class NewGameRequest(BaseModel):
     player_name: str
 class NewGameResponse(BaseModel):
     game_id: str
+    cards: list[dict]
+
 @app.post("/game/new", response_model=NewGameResponse)
 def new_game(payload: NewGameRequest, idempotency_key: str | None = Header(default=None, alias="Idempotency-Key")):
     player_name = payload.player_name.strip()
@@ -54,7 +56,15 @@ def new_game(payload: NewGameRequest, idempotency_key: str | None = Header(defau
 
     game = repo.get_or_create_new_game(create_game, idempotency_key=idempotency_key)
 
-    return {"game_id": game.game_id}
+    cards_with_urls = [
+        {
+            "name": card["name"],
+            "index": card["index"]
+        }
+        for card in CardsPool.get_all_cards()
+    ]
+
+    return {"game_id": game.game_id, "cards": cards_with_urls}
 
 @app.get("/game/{game_id}/hand")
 def get_player_hand(game_id: str):

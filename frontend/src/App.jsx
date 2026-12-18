@@ -18,6 +18,8 @@ export default function App() {
   const [gameId, setGameId] = useState(null);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [allCards, setAllCards] = useState([]);
+  const [imagesLoaded, setImagesLoaded] = useState(false);
 
   async function handleCreateGame(event) {
     // event.preventDefault();
@@ -50,6 +52,10 @@ export default function App() {
 
       const data = await response.json();
       setGameId(data.game_id);
+      setAllCards(data.cards.map(card => ({
+        ...card,
+        imageUrl: `/media/cards/${String(card.index).padStart(3, "0")}_${card.name}.png`
+      })));
     } catch (err) {
       setError(err.message || "Unbekannter Fehler beim Starten des Spiels.");
     } finally {
@@ -62,8 +68,54 @@ export default function App() {
     handleCreateGame();
   }, [gameId]);
 
+  useEffect(() => {
+    if (!allCards || allCards.length === 0) {
+      setImagesLoaded(false);
+      return;
+    }
+
+    const preloadImages = async () => {
+      const imagePromises = allCards.map(card => {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = resolve;
+          img.onerror = resolve;
+          img.src = card.imageUrl;
+        });
+      });
+
+      await Promise.all(imagePromises);
+      setImagesLoaded(true);
+    };
+
+    preloadImages();
+  }, [allCards]);
+
   if (gameId) {
-    return <Game gameId={gameId} playerName={playerName} />;
+    return (
+      <>
+        <div className="hidden">
+          {allCards.map(card => (
+            <div key={card.index}>
+              <img src={card.imageUrl} alt={card.name} />
+            </div>
+          ))}
+        </div>
+
+        {!imagesLoaded && (
+          <div className="flex items-center justify-center h-screen bg-[#0b0512]">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-pink-500 mb-4 mx-auto"></div>
+              <p className="text-white">Bilder werden geladen...</p>
+            </div>
+          </div>
+        )}
+
+        {imagesLoaded && (
+          <Game gameId={gameId} playerName={playerName} />
+        )}
+      </>
+    );
   }
 
 

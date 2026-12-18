@@ -74,11 +74,14 @@ class Game:
             if attacker.attacks[attack_index].damage >= defender.defense:
                 self.opponent_player.field.remove(defender)
                 defender_survived = False
+
             # the defender strikes back
             # use always the first (fast) attack for defense
             if defender.attacks[0].damage >= attacker.defense:
                 self.current_player.field.remove(attacker)
                 attacker_survived = False
+            else:
+                attacker.cooldown = True
 
             self.log_action("attack", [attacker_id, defender_id, attack_index], {
                 "attacker_survived": attacker_survived, 
@@ -109,6 +112,9 @@ class Game:
 
         # log the start of the new turn
         self.log_action("new_turn", [self.current_player.display_name])
+        # reset the cooldown of all creatures on the current player's field
+        for creature in self.current_player.field:
+            creature.cooldown = False
         # at the start of the new turn, the current player draws a card
         self.current_player.draw(1)
         # notify the current player that their turn has started
