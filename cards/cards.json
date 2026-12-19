@@ -1,13 +1,13 @@
 [{
     "index": 1,
     "name": "Kruggler",
-    "type": ["gelangweilt", "wuetend"],
+    "type": ["wuetend"],
     "defense": 2,
     "imageMultiply": true,
     "attacks": [
         {
             "name": "Grummler",
-            "type": "gelangweilt",
+            "type": "wuetend",
             "damage": 1,
             "energy": 0,
             "advantage": 1
@@ -128,7 +128,7 @@
 },{
     "index": 6,
     "name": "Spinfli",
-    "type": ["angeekelt", "ueberrascht"],
+    "type": ["angeekelt"],
     "defense": 1,
     "imageMultiply": true,
     "attacks": [
@@ -160,8 +160,8 @@
 },{
     "index": 7,
     "name": "Schleggach",
-    "type": ["angeekelt", "gluecklich"],
-    "defense": 1,
+    "type": ["angeekelt"],
+    "defense": 3,
     "imageMultiply": true,
     "attacks": [
         {
@@ -192,20 +192,20 @@
 },{
     "index": 8,
     "name": "Samtange",
-    "type": ["aengstlich"],
+    "type": ["gluecklich"],
     "defense": 1,
     "imageMultiply": true,
     "attacks": [
         {
             "name": "Beißer",
-            "type": "aengstlich",
-            "damage": 1,
+            "type": "gluecklich",
+            "damage": 2,
             "energy": 0,
             "advantage": 1
         },
         {
             "name": "Stampfer",
-            "type": "aengstlich",
+            "type": "gluecklich",
             "damage": 2,
             "energy": 1,
             "advantage": 1

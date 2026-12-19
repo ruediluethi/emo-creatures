@@ -5,6 +5,9 @@ import random
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
+from typing import ClassVar
+
+import numpy as np
 
 UUID_LENGTH = 8
 
@@ -46,20 +49,49 @@ class Card:
 
 @dataclass(frozen=True)
 class Attack:
+    TYPES_LIST: ClassVar[list[str]] = [
+        "wuetend", "gluecklich", "gelangweilt", "ueberrascht",
+        "aengstlich", "angeekelt", "traurig",
+        "neutral_gluecklich", "neutral_ungluecklich"  # ← Hinzugefügt
+    ]
+    
+    ADVANTAGE_MATRIX: ClassVar[np.ndarray] = np.array([
+        [  0,  0,  1,  0,  1,  0,  1,  0,  0],  # wütend
+        [  1,  0,  0,  0,  1,  1,  0,  0,  0],  # glücklich
+        [  0,  1,  0,  0,  0,  1,  1,  0,  0],  # gelangweilt
+        [  1,  1,  0,  0,  1,  0,  0,  0,  0],  # überrascht
+        [  0,  0,  1,  0,  0,  1,  1,  0,  0],  # ängstlich
+        [  1,  0,  0,  1,  0,  0,  1,  0,  0],  # angeekelt
+        [  0,  1,  0,  1,  1,  0,  0,  0,  0],  # traurig
+        [  0,  0,  0,  0,  0,  0,  0,  0,  0],  # neutral_gluecklich
+        [  0,  0,  0,  0,  0,  0,  0,  0,  0],  # neutral_ungluecklich
+    ])
+    
     name: str
     damage: int
     type: EmotionType
     energy_cost: int
     advantage: int = 0
+    advantage_types: list[EmotionType] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, data: dict) -> "Attack":
+        emotion_type = EmotionType(data["type"])
+        
+        # Berechne advantage_types (mit Fallback wenn Typ nicht in Liste)
+        advantage_types = []
+        if emotion_type.value in cls.TYPES_LIST:
+            type_index = cls.TYPES_LIST.index(emotion_type.value)
+            advantage_indices = np.where(cls.ADVANTAGE_MATRIX[type_index] == 1)[0]
+            advantage_types = [EmotionType(cls.TYPES_LIST[i]) for i in advantage_indices]
+        
         return cls(
             name=data["name"],
             damage=int(data["damage"]),
-            type=EmotionType(data["type"]),
+            type=emotion_type,
             advantage=int(data.get("advantage", 0)),
             energy_cost=int(data.get("energy", 0)),
+            advantage_types=advantage_types,
         )
 
     def __str__(self) -> str:

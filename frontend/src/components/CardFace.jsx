@@ -55,107 +55,141 @@ export default function CardFace({
 					position: "absolute",
 					top: "50%",
 					left: "50%",
-					marginTop: -40,
-					width: 0,
-					height: 0,
-					zIndex: 1000
+					transform: "translate(-50%, -50%)",
+					zIndex: 1000,
+					display: "flex",
+					flexDirection: "column",
+					alignItems: "center",
+					gap: 10,
 				}}
 			>
-				<div style={{
-					position: "absolute",
-					top: -32,
-					right: 0,
-					width: 120,
-					height: 64,
-					backgroundColor: "rgb(255,255,255)",
-					borderRadius: 32,
-					textAlign: "center",
-					paddingTop: 7,
-					paddingLeft: 60,
-				}}>
+				{/* Top Row: Attack vs Defense */}
+				<div style={{ display: "flex", gap: 0, alignItems: "center" }}>
+					{/* Attack Box */}
 					<div style={{
-						position: "absolute",
-						top: 0,
-						left: 5,
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+						gap: 5,
+						height: 64,
+						backgroundColor: "rgb(255,255,255)",
+						borderRadius: 32,
+						paddingRight: 15,
+					}}>
+						<div style={{
+							position: "relative",
+							width: 64,
+							height: 64,
+							background: "url(/media/assets/standard_attacke.png) no-repeat center center",
+							backgroundSize: "contain"
+						}}>
+							<div style={{
+								position: "absolute",
+								top: 0,
+								left: 15,
+								width: 64,
+								height: 64,
+								background: `url(/media/assets/${attackInfo.attackerType}.png) no-repeat center center`,
+								backgroundSize: "contain"
+							}}></div>
+						</div>
+						<span className="fight-value">{attackInfo.attack}</span>
+						{attackInfo.advantageDamage > 0 && (
+							<>
+								{attackInfo.attackerAdvantageTypes.map((type, index) => (
+									<div key={`${card.id}-attack-${type}`} style={{
+										width: 64,
+										height: 64,
+										background: `url(/media/assets/${type}.png) no-repeat center center`,
+										backgroundSize: "contain",
+										marginLeft: -10,
+										marginRight: -20
+									}}></div>
+								))}
+								<span className="fight-value">+{attackInfo.advantageDamage}</span>
+							</>
+						)}
+					</div>
+
+					{/* Defense Box */}
+					<div style={{
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
 						width: 64,
 						height: 64,
-						background: "url(/media/assets/standard_attacke.png) no-repeat center center",
-						backgroundSize: "contain"
-					}}></div>
-					<div style={{
-						position: "absolute",
-						top: 0,
-						left: 20,
-						width: 64,
-						height: 64,
-						background: `url(/media/assets/${attackInfo.attackerType}.png) no-repeat center center`,
-						backgroundSize: "contain"
-					}}></div>
-					<span className="fight-value">{attackInfo.attack}</span>
-				</div>
-				<div style={{
-					position: "absolute",
-					top: -28,
-					left: 0,
-					width: 64,
-					height: 64,
-					background: `url(/media/assets/verteidigung${attackInfo.attack >= attackInfo.defense ? "_broken" : ""}.png) no-repeat center center`,
-					backgroundSize: "contain",
-					textAlign: "center",
-					paddingTop: 3,
-					paddingRight: 2,
-				}}>
-					<span className="fight-value">{attackInfo.defense}</span>
+						background: `url(/media/assets/verteidigung${attackInfo.attack + attackInfo.advantageDamage >= attackInfo.defense ? "_broken" : ""}.png) no-repeat center center`,
+						backgroundSize: "contain",
+						paddingBottom: 8
+					}}>
+						<span className="fight-value">{attackInfo.defense}</span>
+					</div>
 				</div>
 
-				<div style={{
-					position: "absolute",
-					top: 37,
-					left: 0,
-					width: 90,
-					height: 48,
-					backgroundColor: "rgb(255,255,255)",
-					borderRadius: 32,
-					textAlign: "center",
-					paddingTop: 5,
-					paddingLeft: 45,
-				}}>
+				{/* Bottom Row: Striker vs Defender */}
+				<div style={{ display: "flex", gap: 0, alignItems: "center" }}>
+					
+					{/* Defender Box */}
 					<div style={{
-						position: "absolute",
-						top: 0,
-						left: 5,
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
 						width: 48,
 						height: 48,
-						background: "url(/media/assets/standard_attacke.png) no-repeat center center",
-						backgroundSize: "contain"
-					}}></div>
-					<div style={{
-						position: "absolute",
-						top: 0,
-						left: 20,
-						width: 48,
-						height: 48,
-						background: `url(/media/assets/${attackInfo.defenderType}.png) no-repeat center center`,
-						backgroundSize: "contain"
-					}}></div>
-					<span className="fight-value" style={{ fontSize: "1.5rem" }}>{attackInfo.strikeBack}</span>
-				</div>
-				<div style={{
-					position: "absolute",
-					top: 37,
-					right: 0,
-					width: 48,
-					height: 48,
-					background: `url(/media/assets/verteidigung${attackInfo.strikeBack >= attackInfo.attackDefense ? "_broken" : ""}.png) no-repeat center center`,
-					backgroundSize: "contain",
-					textAlign: "center",
-					paddingTop: 3,
-				}}>
-					<span className="fight-value" style={{ fontSize: "1.5rem" }}>{attackInfo.attackDefense}</span>
-				</div>
+						background: `url(/media/assets/verteidigung${attackInfo.strikeBack + attackInfo.strikeBackAdvantageDamage >= attackInfo.attackDefense ? "_broken" : ""}.png) no-repeat center center`,
+						backgroundSize: "contain",
+						paddingBottom: 5
+					}}>
+						<span className="fight-value" style={{ fontSize: "1.5rem" }}>{attackInfo.attackDefense}</span>
+					</div>
 
+					{/* Striker Box */}
+					<div style={{
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+						gap: 4,
+						height: 48,
+						backgroundColor: "rgb(255,255,255)",
+						borderRadius: 24,
+						paddingRight: 10,
+					}}>
+						<div style={{
+							position: "relative",
+							width: 48,
+							height: 48,
+							background: "url(/media/assets/standard_attacke.png) no-repeat center center",
+							backgroundSize: "contain"
+						}}>
+							<div style={{
+								position: "absolute",
+								top: 0,
+								left: 12,
+								width: 48,
+								height: 48,
+								background: `url(/media/assets/${attackInfo.defenderType}.png) no-repeat center center`,
+								backgroundSize: "contain"
+							}}></div>
+						</div>
+						<span className="fight-value" style={{ fontSize: "1.5rem" }}>{attackInfo.strikeBack}</span>
+						{attackInfo.strikeBackAdvantageDamage > 0 && (
+							<>
+								{attackInfo.defenderAdvantageTypes.map((type, index) => (
+									<div key={`${card.id}-strike-back-${type}`} style={{
+										width: 48,
+										height: 48,
+										background: `url(/media/assets/${type}.png) no-repeat center center`,
+										backgroundSize: "contain",
+										marginLeft: -8,
+										marginRight: -16
+									}}></div>
+								))}
+								<span className="fight-value" style={{ fontSize: "1.5rem" }}>+{attackInfo.strikeBackAdvantageDamage}</span>
+							</>
+						)}
+					</div>
+				</div>
 			</div>
-			
 		)}
 		</div>
 	);

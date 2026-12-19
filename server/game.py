@@ -70,14 +70,28 @@ class Game:
         if attacker and defender:
             attacker_survived = True
             defender_survived = True
+
+            # apply advantage damage if any
+            attacker_has_advantage = any(t in attacker.attacks[attack_index].advantage_types for t in defender.types)
+            attacker_advantage_damage = 0
+            if attacker_has_advantage:
+                attacker_advantage_damage = attacker.attacks[attack_index].advantage
+
             # Check if the attack is strong enough to defeat the defender
-            if attacker.attacks[attack_index].damage >= defender.defense:
+            if attacker.attacks[attack_index].damage + attacker_advantage_damage >= defender.defense:
                 self.opponent_player.field.remove(defender)
                 defender_survived = False
 
             # the defender strikes back
+
+            # apply advantage damage for the defender's strike back if any
+            defender_has_advantage = any(t in defender.attacks[0].advantage_types for t in attacker.types)
+            defender_advantage_damage = 0
+            if defender_has_advantage:
+                defender_advantage_damage = defender.attacks[0].advantage
+
             # use always the first (fast) attack for defense
-            if defender.attacks[0].damage >= attacker.defense:
+            if defender.attacks[0].damage + defender_advantage_damage >= attacker.defense:
                 self.current_player.field.remove(attacker)
                 attacker_survived = False
             else:

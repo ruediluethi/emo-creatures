@@ -24,15 +24,30 @@ export default function OpponentFieldCard({ card, isHit = false, isAttacking = f
     }
     if (active?.data?.current?.card?.id) {
 
+      const defenderTypes = card.types ?? [];
+      const advantageAttackTypes = active?.data?.current?.card?.attacks?.[0]?.advantage_types ?? [];
+
+      const matchingAttackTypes = defenderTypes.filter(type => advantageAttackTypes.includes(type));
+
+      const attackerTypes = active?.data?.current?.card?.types ?? [];
+      const advantageDefenseTypes = card.attacks?.[0]?.advantage_types ?? [];
+
+      const matchingDefenseTypes = attackerTypes.filter(type => advantageDefenseTypes.includes(type));
+
       setAttackInfo({ 
         defense: card.defense,
         attack: active?.data?.current?.card?.attacks?.[0]?.damage ?? 0,
         attackerType: active?.data?.current?.card?.attacks?.[0]?.type ?? null,
+        attackerAdvantageTypes: matchingAttackTypes,
+        advantageDamage: matchingAttackTypes.length > 0 ? active?.data?.current?.card?.attacks?.[0]?.advantage ?? 0 : 0,
+        
         strikeBack: card.attacks?.[0]?.damage ?? 0,
         attackDefense: active?.data?.current?.card?.defense ?? 0,
-        defenderType: card.attacks?.[0]?.type ?? null
+        defenderType: card.attacks?.[0]?.type ?? null,
+        defenderAdvantageTypes: matchingDefenseTypes,
+        strikeBackAdvantageDamage: matchingDefenseTypes.length > 0 ? card.attacks?.[0]?.advantage ?? 0 : 0
       });
-      console.log(card, active?.data?.current?.card);
+      // console.log(card, active?.data?.current?.card);
       // setAttackInfo({ attackerId: active.data.current.card.id, targetId: card.id });
     } else {
       setAttackInfo(null);
