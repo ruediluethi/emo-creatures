@@ -1,5 +1,8 @@
+import { useState, useRef, useEffect } from "react";
+
 export const CARD_WIDTH = 143;
 export const CARD_HEIGHT = 200;
+const LONG_PRESS_DURATION = 500; // ms
 
 // Bewusst "dumm" gehalten: kennt weder dnd-kit noch Framer Motion.
 // Drag-Verhalten und Animation kommen von den umgebenden Komponenten
@@ -13,10 +16,56 @@ export default function CardFace({
 	isOverOpponentCard = false,
 	attackInfo
 }) {
+	const [isPressed, setIsPressed] = useState(false);
+	const pressTimeoutRef = useRef(null);
+	const pressStartRef = useRef(null);
+
+	const handlePressStart = (e) => {
+		pressStartRef.current = { x: e.clientX || e.touches?.[0]?.clientX, y: e.clientY || e.touches?.[0]?.clientY };
+		pressTimeoutRef.current = setTimeout(() => {
+			setIsPressed(true);
+		}, LONG_PRESS_DURATION);
+	};
+
+	const handlePressMove = (e) => {
+		if (!pressStartRef.current) return;
+		const currentX = e.clientX || e.touches?.[0]?.clientX;
+		const currentY = e.clientY || e.touches?.[0]?.clientY;
+		const distance = Math.sqrt(
+			Math.pow(currentX - pressStartRef.current.x, 2) + 
+			Math.pow(currentY - pressStartRef.current.y, 2)
+		);
+		if (distance > 10) {
+			clearTimeout(pressTimeoutRef.current);
+			setIsPressed(false);
+		}
+	};
+
+	const handlePressEnd = () => {
+		clearTimeout(pressTimeoutRef.current);
+		setIsPressed(false);
+		pressStartRef.current = null;
+	};
+
+	useEffect(() => {
+		return () => {
+			clearTimeout(pressTimeoutRef.current);
+		};
+	}, []);
+
+	const scaledWidth = CARD_WIDTH * (isPressed ? 1.5 : 1);
+	const scaledHeight = CARD_HEIGHT * (isPressed ? 1.5 : 1);
 
 	return (
 		<div
-		className={`select-none ${className}`} 
+		className={`select-none ${className}`}
+		onMouseDown={handlePressStart}
+		onMouseMove={handlePressMove}
+		onMouseUp={handlePressEnd}
+		onMouseLeave={handlePressEnd}
+		onTouchStart={handlePressStart}
+		onTouchMove={handlePressMove}
+		onTouchEnd={handlePressEnd}
 		style={{
 			position: "relative",
 			width: CARD_WIDTH,
@@ -32,6 +81,7 @@ export default function CardFace({
 				),
 			transition: "box-shadow 120ms ease, background-color 120ms ease",
 			backgroundColor: isOverOpponentCard ? "rgb(192, 15, 34)" : "rgba(255, 255, 255, 0.0)",
+			zIndex: isPressed ? 99999 : "auto",
 			// objectFit: "cover",
 			...style,
 		}}
@@ -42,10 +92,16 @@ export default function CardFace({
 			draggable={false}
 			
 			style={{
-				width: CARD_WIDTH,
-				height: CARD_HEIGHT,
+				position: "absolute",
+				top: "50%",
+				left: "50%",
+				width: scaledWidth,
+				height: scaledHeight,
+				maxWidth: "none",
+				maxHeight: "none",
+				transform: "translate(-50%, -50%)",
 				opacity: isOverOpponentCard ? 0.8 : 1,
-				transition: "opacity 120ms ease",
+				transition: "opacity 120ms ease, width 120ms ease, height 120ms ease",
 				filter: card.coolDown ? "grayscale(80%) brightness(1.2) contrast(0.6)" : "none",
 			}}
 		/>

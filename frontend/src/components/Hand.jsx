@@ -11,7 +11,7 @@ export default function Hand({ cards }) {
   return (
     <div className="flex items-end" style={{ minHeight: 134 }}>
       {cards.map((card, index) => (
-        <div key={card.id} className="card-enter" style={{ marginLeft: index === 0 ? 0 : -60, zIndex: index }}>
+        <div key={card.id} className="card-enter" style={{ marginLeft: index === 0 ? 0 : -60/*, zIndex: index*/ }}>
           <DraggableHandCard card={card} />
         </div>
       ))}

@@ -258,7 +258,7 @@ export default function Game({ gameId, playerName }) {
 		>
 			<div className="relative flex h-screen w-full flex-col overflow-hidden bg-[radial-gradient(ellipse_at_50%_50%,_#e2e2e2_0%,_#e2e2e2_50%,_#a5a5a5_100%)] text-white">
 				{/* Gegnerbereich */}
-				<div className="flex h-2/5 min-h-0 flex-col items-center justify-end gap-3 overflow-hidden pb-6">
+				<div className="flex h-2/5 min-h-0 flex-col items-center justify-end gap-3 pb-6">
 					<OpponentField 
 						cards={opponentField} 
 						hitCardId={defenseFlashCardId}
@@ -271,7 +271,7 @@ export default function Game({ gameId, playerName }) {
 				<div className="relative h-[3px] w-full shrink-0 bg-gradient-to-r from-transparent via-white/100 to-transparent" />
 
 				{/* Spielerbereich */}
-				<div className="flex h-3/5 min-h-0 flex-col items-center justify-start overflow-hidden pt-8">
+				<div className="flex h-3/5 min-h-0 flex-col items-center justify-start pt-8">
 					<Field
 						cards={field}
 						previewCard={isOverField ? activeCard : null}
