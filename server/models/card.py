@@ -55,14 +55,27 @@ class Attack:
         "neutral_gluecklich", "neutral_ungluecklich"  # ← Hinzugefügt
     ]
     
+    # ADVANTAGE_MATRIX: ClassVar[np.ndarray] = np.array([
+    #     [  0,  0,  1,  0,  1,  0,  1,  0,  0],  # wütend
+    #     [  1,  0,  0,  0,  1,  1,  0,  0,  0],  # glücklich
+    #     [  0,  1,  0,  0,  0,  1,  1,  0,  0],  # gelangweilt
+    #     [  1,  1,  0,  0,  1,  0,  0,  0,  0],  # überrascht
+    #     [  0,  0,  1,  0,  0,  1,  1,  0,  0],  # ängstlich
+    #     [  1,  0,  0,  1,  0,  0,  1,  0,  0],  # angeekelt
+    #     [  0,  1,  0,  1,  1,  0,  0,  0,  0],  # traurig
+    #     [  0,  0,  0,  0,  0,  0,  0,  0,  0],  # neutral_gluecklich
+    #     [  0,  0,  0,  0,  0,  0,  0,  0,  0],  # neutral_ungluecklich
+    # ])
+
     ADVANTAGE_MATRIX: ClassVar[np.ndarray] = np.array([
-        [  0,  0,  1,  0,  1,  0,  1,  0,  0],  # wütend
-        [  1,  0,  0,  0,  1,  1,  0,  0,  0],  # glücklich
-        [  0,  1,  0,  0,  0,  1,  1,  0,  0],  # gelangweilt
-        [  1,  1,  0,  0,  1,  0,  0,  0,  0],  # überrascht
-        [  0,  0,  1,  0,  0,  1,  1,  0,  0],  # ängstlich
-        [  1,  0,  0,  1,  0,  0,  1,  0,  0],  # angeekelt
-        [  0,  1,  0,  1,  1,  0,  0,  0,  0],  # traurig
+        #  wü  gl  ge  üb  äg  an  tr
+        [  0,  0,  0,  0,  0,  1,  0,  0,  0],  # wütend
+        [  1,  0,  0,  0,  0,  0,  0,  0,  0],  # glücklich
+        [  0,  0,  0,  0,  0,  0,  0,  0,  0],  # gelangweilt
+        [  0,  0,  0,  0,  0,  0,  0,  0,  0],  # überrascht
+        [  0,  0,  0,  0,  0,  0,  0,  0,  0],  # ängstlich
+        [  0,  1,  0,  0,  0,  0,  0,  0,  0],  # angeekelt
+        [  0,  0,  0,  0,  0,  0,  0,  0,  0],  # traurig
         [  0,  0,  0,  0,  0,  0,  0,  0,  0],  # neutral_gluecklich
         [  0,  0,  0,  0,  0,  0,  0,  0,  0],  # neutral_ungluecklich
     ])
