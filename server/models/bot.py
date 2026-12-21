@@ -11,17 +11,17 @@ if TYPE_CHECKING:
 
 class Bot(Player):
     def on_turn_started(self, game: Game) -> None:
-        
+
         if self.hand:
             # draw all cards
-            # while self.hand:
-            #     c = self.hand[0]
-            #     game.play_creature(c.instance_id)
+            while self.hand:
+                c = self.hand[0]
+                game.play_creature(c.instance_id)
 
             
             # play random card
-            card = random.choice(self.hand)
-            creature = game.play_creature(card.instance_id)
+            # card = random.choice(self.hand)
+            # creature = game.play_creature(card.instance_id)
 
         for c in game.current_player.field:
             print(c.instance_id, c.card_template.name, c.cooldown)

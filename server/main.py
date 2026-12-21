@@ -1,4 +1,5 @@
 from pathlib import Path
+import time
 
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -48,7 +49,9 @@ def new_game(payload: NewGameRequest, idempotency_key: str | None = Header(defau
         raise HTTPException(status_code=400, detail="player_name is required")
 
     def create_game() -> Game:
-        random.seed(42)
+        
+        # random.seed(42)
+        random.seed(int(time.time()))
 
         player_a = Player(player_name, CardsPool.create_random_deck(10))
         player_b = Bot("Bot", CardsPool.create_random_deck(10))

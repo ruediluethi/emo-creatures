@@ -13,14 +13,14 @@ export default function OpponentField({
 }) {
   return (
     <div className="flex min-h-[150px] w-full items-end justify-center">
-      <div className="flex gap-3 rounded-2xl px-4 py-3">
+      <div className="flex gap-3 rounded-2xl px-4 py-3 max-w-full pb-6">
         {cards.length === 0 && (
           <div className="flex h-[134px] w-[220px] items-center justify-center rounded-xl border border-dashed border-white/10 text-xs text-white/25">
             Gegnerfeld leer
           </div>
         )}
         {cards.map((card) => (
-          <div key={card.id} className="card-enter">
+          <div key={card.id} className="card-enter flex-shrink-0">
             <OpponentFieldCard 
               card={card} 
               isHit={card.id === hitCardId} 

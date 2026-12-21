@@ -19,9 +19,9 @@ export default function Field({
   const { setNodeRef, isOver } = useDroppable({ id: "field" });
 
   return (
-    <div ref={setNodeRef} className={`flex w-full items-start justify-center`}>
+    <div ref={setNodeRef} className="flex min-w-full items-start justify-center pb-10 pt-6">
       <div
-        className="flex gap-3 rounded-2xl px-4 py-3"
+        className="flex gap-3 rounded-2xl px-4 py-3 max-w-full"
         style={{
           background: isOver ? "rgba(255,255,255,1.0)" : "rgba(255,255,255,0.4)",
 
@@ -40,7 +40,7 @@ export default function Field({
           </div>
         )}
         {cards.map((card) => (
-          <div key={card.id}>
+          <div key={card.id} className="flex-shrink-0">
             <PlayerFieldCard 
               card={card} 
               isAttacking={card.id === attackingCardId} 
@@ -54,7 +54,7 @@ export default function Field({
             Handkarte über dem Feld hängt — rein visuell, rührt die
             eigentlichen Karten-Arrays nicht an. */}
         {previewCard && (
-          <div className="preview-card">
+          <div className="preview-card flex-shrink-0">
             <CardFace card={previewCard} />
           </div>
         )}
