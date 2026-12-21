@@ -1,10 +1,6 @@
+import { useDroppable } from "@dnd-kit/core";
 import OpponentFieldCard from "./OpponentFieldCard.jsx";
 
-// Bewusst KEINE einzelne Drop-Zone für das ganze Gegnerfeld (anders
-// als beim Spielerfeld) — jede Gegnerkarte ist ihr eigenes Drop-Ziel,
-// weil ein Angriff eine bestimmte Kreatur trifft, nicht "das Feld"
-// allgemein. Kein Framer Motion, gleiches CSS-Keyframe-Muster wie
-// Hand/Field.
 export default function OpponentField({ 
   cards, 
   hitCardId = null, 
@@ -12,14 +8,24 @@ export default function OpponentField({
   dyingCardId = null,
   onPressStart = null,
   onPressEnd = null,
+  fieldIsEmpty = false,
 }) {
+  const { setNodeRef, isOver } = useDroppable({ id: "opponent-field" });
+
   return (
-    <div className="flex min-h-[150px] w-full items-end justify-start py-7">
+    <div 
+      ref={fieldIsEmpty === true ? setNodeRef : null}
+      className="flex min-h-[150px] w-full items-end justify-start py-7"
+      style={fieldIsEmpty === true && isOver ? {
+        backgroundColor: "rgba(192, 15, 34, 0.1)",
+        transition: "background-color 120ms ease"
+      } : {}}
+    >
       <div className="flex-shrink-0" style={{ width: 20, height: 20}} />
       <div className="flex gap-3">
-        {cards.length === 0 && (
+        {fieldIsEmpty && (
           <div className="flex h-[134px] w-[220px] items-center justify-center rounded-xl border border-dashed border-white/10 text-xs text-white/25">
-            Gegnerfeld leer
+            {/* Gegnerfeld leer */}
           </div>
         )}
         {cards.map((card) => (

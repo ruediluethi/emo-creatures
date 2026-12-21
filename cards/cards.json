@@ -176,12 +176,12 @@
         },
         {
             "index": 7,
-            "name": "Schleggach"
+            "name": "Schleggdrach"
         }
     ]
 },{
     "index": 7,
-    "name": "Schleggach",
+    "name": "Schleggdrach",
     "type": ["angeekelt"],
     "defense": 3,
     "imageMultiply": true,
@@ -208,7 +208,7 @@
         },
         {
             "index": 7,
-            "name": "Schleggach"
+            "name": "Schleggdrach"
         }
     ]
 },{

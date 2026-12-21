@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { DndContext, PointerSensor, TouchSensor, useSensor, useSensors, DragOverlay, pointerWithin } from "@dnd-kit/core";
 import Hand from "./Hand.jsx";
 import Field from "./Field.jsx";
@@ -75,6 +75,7 @@ export default function Game({ gameId, playerName }) {
 	const [hand, setHand] = useState([]);
 	const [field, setField] = useState([]);
 	const [opponentField, setOpponentField] = useState([]);
+	const [turnNumber, setTurnNumber] = useState(0);
 
 	useEffect(() => {
 		fetchAction(gameId, "hand").then(([hand, field]) => {
@@ -102,7 +103,6 @@ export default function Game({ gameId, playerName }) {
 	const [playerDyingCardId, setPlayerDyingCardId] = useState(null); // { defenderId }
 	const [isOpponentTurn, setIsOpponentTurn] = useState(false);
 
-
 	const sensors = useSensors(
 		useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
 		useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 8 } })
@@ -120,7 +120,12 @@ export default function Game({ gameId, playerName }) {
     
 		setIsOpponentTurn(true); // after ending the turn, it becomes the opponent's turn
 		for (const action of lastActions) {
-			if (action.action === "play_creature") {
+			if (action.action === "cooldown_reset") {
+				console.log('cooldown_reset action', action);
+				setOpponentField(action.result.currentField); // its the opponent's turn, so the current field is the opponent's field
+				await new Promise(resolve => setTimeout(resolve, 1000));
+
+			}else if (action.action === "play_creature") {
 				console.log('play_creature action', action);
 				setOpponentField(action.result.currentField); // its the opponent's turn, so the current field is the opponent's field
 				await new Promise(resolve => setTimeout(resolve, CARD_ENTER_ANIMATION_DURATION)); 
@@ -151,6 +156,15 @@ export default function Game({ gameId, playerName }) {
 				setField(action.result.opponentField);
 				setOpponentField(action.result.currentField);
 
+				await new Promise(resolve => setTimeout(resolve, 1000));
+
+			}else if (action.action === "lose") {
+				setGameIsLost(true);
+				break;
+
+			}else if (action.action === "end_turn") {
+				setTurnNumber(action.turnNumber);
+
 			}else{
 				console.log('other action', action);
 			}
@@ -159,6 +173,7 @@ export default function Game({ gameId, playerName }) {
 		setHand(handNew);
 		setField(fieldNew);
 		setOpponentField(opponentFieldNew);
+
 		setIsOpponentTurn(false); // after updating the fields, it becomes the player's turn again
 	};
 
@@ -167,6 +182,17 @@ export default function Game({ gameId, playerName }) {
 		setActiveCard(card ?? null);
 		setActiveSource(type ?? null);
 	};
+
+	const [oppenentFieldIsEmpty, setOpponentFieldIsEmpty] = useState(false);
+	const [playerFieldIsEmpty, setPlayerFieldIsEmpty] = useState(false);
+
+	const [gameIsWon, setGameIsWon] = useState(false);
+	const [gameIsLost, setGameIsLost] = useState(false);
+
+	useEffect(() => {
+		setOpponentFieldIsEmpty(turnNumber > 0 && opponentField.length === 0);
+		setPlayerFieldIsEmpty(turnNumber > 0 && field.length === 0);
+	}, [turnNumber, opponentField, field]);
 
 	// Vorschau am Feld-Ende gilt nur beim Spielen einer Handkarte, nicht
 	// beim Angreifen (sonst würde sie kurz aufblitzen, während man mit
@@ -177,7 +203,7 @@ export default function Game({ gameId, playerName }) {
 			setIsOverField(false);
 			return;
 		}
-		setIsOverField(event.over?.id === "field");
+		setIsOverField(event.over?.id === "field" || event.over?.id === "opponent-field");
 	};
 
 	const handleDragEnd = async (event) => {
@@ -196,7 +222,11 @@ export default function Game({ gameId, playerName }) {
 			if (!card) return;
 			// set it hard first
 			setHand((prev) => prev.filter((c) => c.id !== active.id));
-			setField((prev) => [...prev, card]);
+			console.log(card)
+			setField((prev) => [...prev, {
+				...card,
+				coolDown: true
+			}]);
 			// then update the server asynchronously
 			fetchAction(gameId, "play-creature/" + card.id).then(([hand, field]) => {
 				setHand(hand);
@@ -240,6 +270,21 @@ export default function Game({ gameId, playerName }) {
 			// await new Promise(resolve => setTimeout(resolve, ATTACK_ANIMATION_DURATION)); 
 
 		}
+
+		if (source === "playerFieldCard" &&  over.id === "opponent-field"){
+			try {
+				const response = await fetch(`${API_BASE}/game/${gameId}/check_win`);
+				if (!response.ok) {
+					throw new Error("Failed to fetch hand");
+				}
+				const data = await response.json();
+				if (data.win) {
+					setGameIsWon(true);
+				}
+			} catch (error) {
+				console.error(error);
+			}
+		}
 	};
 
 	return (
@@ -260,11 +305,12 @@ export default function Game({ gameId, playerName }) {
 			onDragOver={handleDragOver}
 			onDragEnd={handleDragEnd}
 		>
-			<div className="relative flex h-screen w-full flex-col overflow-hidden bg-[radial-gradient(ellipse_at_50%_50%,_#e2e2e2_0%,_#e2e2e2_50%,_#a5a5a5_100%)] text-white">
+			<div className="relative flex game-screen w-full flex-col overflow-hidden bg-[radial-gradient(ellipse_at_50%_50%,_#e2e2e2_0%,_#e2e2e2_50%,_#a5a5a5_100%)] text-white">
 				{/* Gegnerbereich */}
-				<div className="flex h-2/5 min-h-0 flex-col items-center justify-end overflow-x-auto">
+				<div className={`flex h-2/5 min-h-0 flex-col items-center justify-end overflow-x-auto${oppenentFieldIsEmpty ? " pulse-yellow" : ""}`}>
 					<OpponentField 
 						cards={opponentField} 
+						fieldIsEmpty={oppenentFieldIsEmpty}
 						hitCardId={defenseFlashCardId}
 						attackingCardId={attackFlashCardId}
 						dyingCardId={opponentDyingCardId}
@@ -305,7 +351,7 @@ export default function Game({ gameId, playerName }) {
 			</div>
 
 			{!isOpponentTurn && (
-				<div className="fixed top-0 left-1/2 z-20 flex -translate-x-1/2 items-end justify-center gap-6 px-6 pt-1">
+				<div className="fixed bottom-0 right-0 z-20 flex items-end justify-end gap-6 px-3 pb-3">
 					<DebugAddOpponentCardButton onAdd={handleEndTurn} />
 				</div>
 			)}
@@ -326,19 +372,20 @@ export default function Game({ gameId, playerName }) {
 		{pressedCard && (
 			<div
 				className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
-				onClick={() => setPressedCard(null)}
-				onTouchEnd={() => setPressedCard(null)}
+				onClick={(e) => e.stopPropagation()}
+				onTouchEnd={(e) => e.stopPropagation()}
 			>
 				<div
 					className="select-none"
-					onClick={(e) => e.stopPropagation()}
-					onTouchEnd={(e) => e.stopPropagation()}
+					onClick={() => setPressedCard(null)}
+					onTouchEnd={() => setPressedCard(null)}
 					style={{
-						width: CARD_WIDTH * 2,
+						// width: CARD_WIDTH * 2,
 						height: CARD_HEIGHT * 2,
-						borderRadius: 16,
+						borderRadius: 20,
 						boxShadow: "0 20px 60px rgba(0,0,0,0.6)",
-						overflow: "hidden",
+						// overflow: "hidden",
+						outline: "10px solid rgb(255,255,255)",
 					}}
 				>
 					<img
@@ -354,6 +401,49 @@ export default function Game({ gameId, playerName }) {
 				</div>
 			</div>
 		)}
+
+		{gameIsWon && (
+			<div
+				className="fixed inset-0 z-50 flex items-center justify-center"
+				onClick={(e) => e.stopPropagation()}
+				onTouchEnd={(e) => e.stopPropagation()}
+				style={{
+					backgroundColor: "rgba(0, 148, 71, 1.0)",
+					animation: "fade-in 1s ease-out"
+				}}
+			>
+				<div
+					className="fight-value text-4xl font-bold"
+					style={{
+						color: "white"
+					}}
+				>
+					GEWONNEN!
+				</div>
+			</div>
+		)}
+
+		{gameIsLost && (
+			<div
+				className="fixed inset-0 z-50 flex items-center justify-center"
+				onClick={(e) => e.stopPropagation()}
+				onTouchEnd={(e) => e.stopPropagation()}
+				style={{
+					backgroundColor: "rgba(192, 15, 34, 1.0)",
+					animation: "fade-in 1s ease-out"
+				}}
+			>
+				<div
+					className="fight-value text-4xl font-bold"
+					style={{
+						color: "white"
+					}}
+				>
+					VERLOREN!
+				</div>
+			</div>
+		)}
+
 		</>
 	);
 }

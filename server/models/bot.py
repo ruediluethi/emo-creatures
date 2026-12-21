@@ -23,15 +23,28 @@ class Bot(Player):
             # card = random.choice(self.hand)
             # creature = game.play_creature(card.instance_id)
 
-        for c in game.current_player.field:
-            print(c.instance_id, c.card_template.name, c.cooldown)
+        # for c in game.current_player.field:
+        #     print(c.instance_id, c.card_template.name, c.cooldown)
 
-        # but played card has cooldown, so search for another available attacker
-        available_attacker = [c for c in game.current_player.field if not c.cooldown]
-        # attack a random opponent creature if possible
-        if game.opponent_player.field and available_attacker:
-            attacker = random.choice(available_attacker)
-            target = random.choice(game.opponent_player.field)
-            game.attack(attacker.instance_id, target.instance_id, 0)
+        for creature in game.current_player.field:
+            if creature.cooldown:
+                continue
+
+            for target in game.opponent_player.field:
+                attack_result = game.check_attack(creature, target, 0)
+                # if attack_result["attacker_survived"] and not attack_result["defender_survived"]:
+                if not attack_result["defender_survived"]:
+                    game.attack(creature.instance_id, target.instance_id, 0)
+                    if game.check_if_current_player_has_won():
+                        game.log_action("lose", [creature.instance_id, target.instance_id, 0], attack_result)
+
+
+        # # but played card has cooldown, so search for another available attacker
+        # available_attacker = [c for c in game.current_player.field if not c.cooldown]
+        # # attack a random opponent creature if possible
+        # if game.opponent_player.field and available_attacker:
+        #     attacker = random.choice(available_attacker)
+        #     target = random.choice(game.opponent_player.field)
+        #     game.attack(attacker.instance_id, target.instance_id, 0)
 
         game.end_turn()

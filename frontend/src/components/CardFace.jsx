@@ -15,77 +15,34 @@ export default function CardFace({
 	isDragging = false,
 	isOverOpponentCard = false,
 	attackInfo,
-	onPressStart = null,
-	onPressEnd = null
+	onPressStart = null
 }) {
-	const pressTimeoutRef = useRef(null);
-	const pressStartRef = useRef(null);
-
-	const handlePressStart = (e) => {
-		pressStartRef.current = { x: e.clientX || e.touches?.[0]?.clientX, y: e.clientY || e.touches?.[0]?.clientY };
-		pressTimeoutRef.current = setTimeout(() => {
-			onPressStart?.(card);
-		}, LONG_PRESS_DURATION);
-	};
-
-	const handlePressMove = (e) => {
-		if (!pressStartRef.current) return;
-		const currentX = e.clientX || e.touches?.[0]?.clientX;
-		const currentY = e.clientY || e.touches?.[0]?.clientY;
-		const distance = Math.sqrt(
-			Math.pow(currentX - pressStartRef.current.x, 2) + 
-			Math.pow(currentY - pressStartRef.current.y, 2)
-		);
-		if (distance > 10) {
-			clearTimeout(pressTimeoutRef.current);
-			pressStartRef.current = null;
-		}
-	};
-
-	const handlePressEnd = () => {
-		clearTimeout(pressTimeoutRef.current);
-		onPressEnd?.();
-		pressStartRef.current = null;
-	};
-
-	useEffect(() => {
-		return () => {
-			clearTimeout(pressTimeoutRef.current);
-		};
-	}, []);
-
-	const scaledWidth = CARD_WIDTH * 1;
-	const scaledHeight = CARD_HEIGHT * 1;
+	
 
 	return (
 		<div
-		className={`select-none ${className}`}
-		onMouseDown={handlePressStart}
-		onMouseMove={handlePressMove}
-		onMouseUp={handlePressEnd}
-		onMouseLeave={handlePressEnd}
-		onTouchStart={handlePressStart}
-		onTouchMove={handlePressMove}
-		onTouchEnd={handlePressEnd}
-		style={{
-			position: "relative",
-			width: CARD_WIDTH,
-			height: CARD_HEIGHT,
-			borderRadius: 8,
-			boxShadow: isDragging ? 
-				(isOverOpponentCard
-					? "0 0 30px 0px rgba(192, 15, 34, 0.9), -5px 10px 15px -3px rgba(0,0,0,0.4)" 
-					: "0 0 30px -5px rgba(253, 198, 0, 0.6), -5px 10px 15px -3px rgba(0,0,0,0.4)" 
-				) : (isOverOpponentCard
-					?  "0 0 15px -5px rgba(192, 15, 34, 0.9), 0 10px 15px -3px rgba(0,0,0,0.1)"
-					: "0 10px 15px -3px rgba(0,0,0,0.1)"
-				),
-			transition: "box-shadow 120ms ease, background-color 120ms ease",
-			backgroundColor: isOverOpponentCard ? "rgb(192, 15, 34)" : "rgba(255, 255, 255, 0.0)",
-			zIndex: "auto",
-			// objectFit: "cover",
-			...style,
-		}}
+			className={`select-none ${className}`}
+			onClick={() => onPressStart?.(card)}
+			onContextMenu={(e) => e.preventDefault()}
+			style={{
+				position: "relative",
+				width: CARD_WIDTH,
+				height: CARD_HEIGHT,
+				borderRadius: 8,
+				boxShadow: isDragging ? 
+					(isOverOpponentCard
+						? "0 0 30px 0px rgba(192, 15, 34, 0.9), -5px 10px 15px -3px rgba(0,0,0,0.4)" 
+						: "0 0 30px -5px rgba(253, 198, 0, 0.6), -5px 10px 15px -3px rgba(0,0,0,0.4)" 
+					) : (isOverOpponentCard
+						?  "0 0 15px -5px rgba(192, 15, 34, 0.9), 0 10px 15px -3px rgba(0,0,0,0.1)"
+						: "0 10px 15px -3px rgba(0,0,0,0.1)"
+					),
+				transition: "box-shadow 120ms ease, background-color 120ms ease",
+				backgroundColor: isOverOpponentCard ? "rgb(192, 15, 34)" : "rgba(255, 255, 255, 0.0)",
+				zIndex: "auto",
+				// objectFit: "cover",
+				...style,
+			}}
 		>
 		<img
 			src={card.imageUrl}
@@ -96,8 +53,8 @@ export default function CardFace({
 				position: "absolute",
 				top: "50%",
 				left: "50%",
-				width: scaledWidth,
-				height: scaledHeight,
+				width: CARD_WIDTH,
+				height: CARD_HEIGHT,
 				maxWidth: "none",
 				maxHeight: "none",
 				transform: "translate(-50%, -50%)",

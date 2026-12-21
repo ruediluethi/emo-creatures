@@ -53,8 +53,8 @@ def new_game(payload: NewGameRequest, idempotency_key: str | None = Header(defau
         # random.seed(42)
         random.seed(int(time.time()))
 
-        player_a = Player(player_name, CardsPool.create_random_deck(10))
-        player_b = Bot("Bot", CardsPool.create_random_deck(10))
+        player_a = Player(player_name, CardsPool.create_random_deck(100))
+        player_b = Bot("Bot", CardsPool.create_random_deck(100))
         return Game(player_a, player_b)
 
     game = repo.get_or_create_new_game(create_game, idempotency_key=idempotency_key)
@@ -109,6 +109,16 @@ def attack(game_id: str, attacker_id: str, target_id: str):
         "field": game.current_player.field,
         "opponent_field": game.opponent_player.field,
         "last_actions": [game.log[-1]]
+    }
+
+@app.get("/game/{game_id}/check_win")
+def check_win(game_id: str):
+    game = repo.get(game_id)
+    if game is None:
+        raise HTTPException(status_code=404, detail="Game not found")
+
+    return {
+        "win": game.check_if_current_player_has_won()
     }
 
 

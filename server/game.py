@@ -4,6 +4,8 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any
 
+from server.models.creature import Creature
+
 from .models.card import random_hex, UUID_LENGTH
 from .models.player import Player
 
@@ -53,6 +55,37 @@ class Game:
             self.log_action("play_creature", [card_id])
         return creature
 
+    def check_attack(self, attacker: Creature, defender: Creature, attack_index: int = 0) -> dict[str, bool]:
+        attacker_survived = True
+        defender_survived = True
+
+        # apply advantage damage if any
+        attacker_has_advantage = any(t in attacker.attacks[attack_index].advantage_types for t in defender.types)
+        attacker_advantage_damage = 0
+        if attacker_has_advantage:
+            attacker_advantage_damage = attacker.attacks[attack_index].advantage
+
+        # Check if the attack is strong enough to defeat the defender
+        if attacker.attacks[attack_index].damage + attacker_advantage_damage >= defender.defense:
+            defender_survived = False
+
+        # the defender strikes back
+
+        # apply advantage damage for the defender's strike back if any
+        defender_has_advantage = any(t in defender.attacks[0].advantage_types for t in attacker.types)
+        defender_advantage_damage = 0
+        if defender_has_advantage:
+            defender_advantage_damage = defender.attacks[0].advantage
+
+        # use always the first (fast) attack for defense
+        if defender.attacks[0].damage + defender_advantage_damage >= attacker.defense:
+            attacker_survived = False
+
+        return {
+            "attacker_survived": attacker_survived,
+            "defender_survived": defender_survived
+        }
+
     def attack(self, attacker_id: str, defender_id: str, attack_index: int = 0) -> None:
         """
         Resolve an attack from the current player's one creature to an opponent's creature.
@@ -68,39 +101,17 @@ class Game:
         attacker = next((c for c in self.current_player.field if c.instance_id == attacker_id), None)
         defender = next((c for c in self.opponent_player.field if c.instance_id == defender_id), None)
         if attacker and defender:
-            attacker_survived = True
-            defender_survived = True
+            attack_result = self.check_attack(attacker, defender, attack_index)
 
-            # apply advantage damage if any
-            attacker_has_advantage = any(t in attacker.attacks[attack_index].advantage_types for t in defender.types)
-            attacker_advantage_damage = 0
-            if attacker_has_advantage:
-                attacker_advantage_damage = attacker.attacks[attack_index].advantage
-
-            # Check if the attack is strong enough to defeat the defender
-            if attacker.attacks[attack_index].damage + attacker_advantage_damage >= defender.defense:
+            if not attack_result["defender_survived"]:
                 self.opponent_player.field.remove(defender)
-                defender_survived = False
 
-            # the defender strikes back
-
-            # apply advantage damage for the defender's strike back if any
-            defender_has_advantage = any(t in defender.attacks[0].advantage_types for t in attacker.types)
-            defender_advantage_damage = 0
-            if defender_has_advantage:
-                defender_advantage_damage = defender.attacks[0].advantage
-
-            # use always the first (fast) attack for defense
-            if defender.attacks[0].damage + defender_advantage_damage >= attacker.defense:
+            if not attack_result["attacker_survived"]:
                 self.current_player.field.remove(attacker)
-                attacker_survived = False
             else:
                 attacker.cooldown = True
 
-            self.log_action("attack", [attacker_id, defender_id, attack_index], {
-                "attacker_survived": attacker_survived, 
-                "defender_survived": defender_survived
-            })
+            self.log_action("attack", [attacker_id, defender_id, attack_index], attack_result)
 
     def end_turn(self) -> None:
         """
@@ -129,11 +140,24 @@ class Game:
         # reset the cooldown of all creatures on the current player's field
         for creature in self.current_player.field:
             creature.cooldown = False
+
+        self.log_action("cooldown_reset", [self.current_player.display_name])
             
         # at the start of the new turn, the current player draws a card
         self.current_player.draw(1)
         # notify the current player that their turn has started
         self.current_player.on_turn_started(self)
+
+    def check_if_current_player_has_won(self) -> bool:
+        """
+        Check if the current player has won the game.
+
+        Returns:
+            bool: True if the current player has won, False otherwise.
+        """
+        # Opponent has no creatures AND current player has at least one creature without cooldown
+        has_creature_without_cooldown = any(not creature.cooldown for creature in self.current_player.field)
+        return len(self.opponent_player.field) == 0 and has_creature_without_cooldown
 
     def __str__(self) -> str:
         return (
