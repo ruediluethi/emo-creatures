@@ -2,13 +2,35 @@
     "index": 1,
     "name": "Kruggler",
     "type": ["wuetend"],
-    "defense": 2,
+    "defense": 1,
     "imageMultiply": true,
     "attacks": [
         {
             "name": "Grummler",
             "type": "wuetend",
-            "damage": 1,
+            "damage": 3,
+            "energy": 0,
+            "advantage": 1
+        },
+        {
+            "name": "Stampfer",
+            "type": "wuetend",
+            "damage": 2,
+            "energy": 2,
+            "advantage": 1
+        }
+    ]
+},{
+    "index": 1,
+    "name": "Kruggler",
+    "type": ["wuetend"],
+    "defense": 1,
+    "imageMultiply": true,
+    "attacks": [
+        {
+            "name": "Grummler",
+            "type": "wuetend",
+            "damage": 3,
             "energy": 0,
             "advantage": 1
         },
@@ -167,7 +189,7 @@
         {
             "name": "Schlecker",
             "type": "angeekelt",
-            "damage": 1,
+            "damage": 2,
             "energy": 0,
             "advantage": 1
         },
@@ -193,15 +215,15 @@
     "index": 8,
     "name": "Samtange",
     "type": ["gluecklich"],
-    "defense": 1,
+    "defense": 2,
     "imageMultiply": true,
     "attacks": [
         {
             "name": "Beißer",
             "type": "gluecklich",
-            "damage": 2,
+            "damage": 1,
             "energy": 0,
-            "advantage": 1
+            "advantage": 2
         },
         {
             "name": "Stampfer",
