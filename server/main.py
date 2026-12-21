@@ -118,7 +118,6 @@ def end_turn(game_id: str):
     game.end_turn()
 
     last_turn_actions = [item for item in game.log if item['turn_number'] == game.turn_number - 1]
-
     
     return {
         "hand": game.current_player.hand,

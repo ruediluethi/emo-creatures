@@ -95,8 +95,8 @@ export default function App() {
     return (
       <>
         <div className="hidden">
-          {allCards.map(card => (
-            <div key={card.index}>
+          {allCards.map((card, i) => (
+            <div key={i}>
               <img src={card.imageUrl} alt={card.name} />
             </div>
           ))}

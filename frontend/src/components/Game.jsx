@@ -41,9 +41,10 @@ async function fetchAction(gameId, action) {
 				action: action.action,
 				attr: action.attr,
 				result: {
-					...action.result,
 					currentField: (action.result.current_field ?? []).map(mapField),
 					opponentField: (action.result.opponent_field ?? []).map(mapField),
+					attackerSurvived: action.result.attacker_survived,
+					defenderSurvived: action.result.defender_survived,
 				},
 			})),
 		];

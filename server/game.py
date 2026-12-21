@@ -129,6 +129,7 @@ class Game:
         # reset the cooldown of all creatures on the current player's field
         for creature in self.current_player.field:
             creature.cooldown = False
+            
         # at the start of the new turn, the current player draws a card
         self.current_player.draw(1)
         # notify the current player that their turn has started
