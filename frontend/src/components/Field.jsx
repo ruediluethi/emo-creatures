@@ -19,9 +19,11 @@ export default function Field({
   const { setNodeRef, isOver } = useDroppable({ id: "field" });
 
   return (
-    <div ref={setNodeRef} className="flex min-w-full items-start justify-center pb-10 pt-6">
+    <div className="flex min-h-[150px] w-full items-end justify-start py-5">
+      <div className="flex-shrink-0" style={{ width: 20, height: 20}} />
       <div
-        className="flex gap-3 rounded-2xl px-4 py-3 max-w-full"
+        className="flex gap-3 rounded-2xl px-4 py-4"
+        ref={setNodeRef}
         style={{
           background: isOver ? "rgba(255,255,255,1.0)" : "rgba(255,255,255,0.4)",
 
@@ -59,6 +61,7 @@ export default function Field({
           </div>
         )}
       </div>
+      <div className="flex-shrink-0" style={{ width: 20, height: 20}} />
     </div>
   );
 }

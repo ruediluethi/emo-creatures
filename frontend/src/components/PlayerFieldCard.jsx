@@ -22,7 +22,7 @@ export default function PlayerFieldCard({ card, isAttacking = false, isHit = fal
       }}
       {...attributes}
       {...listeners}
-      className={`cursor-grab active:cursor-grabbing ${isAttacking ? "is-attacking" : ""} ${isHit ? "is-hit" : ""} ${isDying ? "is-dying" : ""}`}
+      className={`player-card cursor-grab active:cursor-grabbing ${isAttacking ? "is-attacking" : ""} ${isHit ? "is-hit" : ""} ${isDying ? "is-dying" : ""}`}
     >
       <CardFace card={card} />
     </div>

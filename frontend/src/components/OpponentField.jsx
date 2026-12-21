@@ -12,8 +12,9 @@ export default function OpponentField({
   dyingCardId = null,
 }) {
   return (
-    <div className="flex min-h-[150px] w-full items-end justify-center">
-      <div className="flex gap-3 rounded-2xl px-4 py-3 max-w-full pb-6">
+    <div className="flex min-h-[150px] w-full items-end justify-start py-7">
+      <div className="flex-shrink-0" style={{ width: 20, height: 20}} />
+      <div className="flex gap-3">
         {cards.length === 0 && (
           <div className="flex h-[134px] w-[220px] items-center justify-center rounded-xl border border-dashed border-white/10 text-xs text-white/25">
             Gegnerfeld leer
@@ -30,6 +31,7 @@ export default function OpponentField({
           </div>
         ))}
       </div>
+      <div className="flex-shrink-0" style={{ width: 20, height: 20}} />
     </div>
   );
 }

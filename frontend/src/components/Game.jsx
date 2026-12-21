@@ -9,7 +9,7 @@ import CardFace from "./CardFace.jsx";
 import { drawRandomCard } from "../data/cardTemplates.js";
 import { API_BASE } from "../App.jsx";
 
-const ATTACK_ANIMATION_DURATION = 500;
+const ATTACK_ANIMATION_DURATION = 700;
 const CARD_ENTER_ANIMATION_DURATION = 500;
 
 async function fetchAction(gameId, action) {
@@ -272,7 +272,9 @@ export default function Game({ gameId, playerName }) {
 				<div className="relative h-[3px] w-full shrink-0 bg-gradient-to-r from-transparent via-white/100 to-transparent" />
 
 				{/* Spielerbereich */}
-				<div className="flex h-3/5 min-h-0 flex-col items-center justify-start overflow-x-auto">
+				<div 
+					className="flex h-3/5 min-h-0 flex-col items-center justify-start overflow-x-auto"
+				>
 					<Field
 						cards={field}
 						previewCard={isOverField ? activeCard : null}
