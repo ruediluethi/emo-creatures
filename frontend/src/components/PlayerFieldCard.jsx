@@ -5,7 +5,7 @@ import CardFace from "./CardFace.jsx";
 // Gleiches Muster wie DraggableHandCard: nur `isDragging` aus dem Hook
 // steuert das Ausblenden, kein Framer Motion auf dieser Drag-Quelle
 // (siehe Hand.jsx-Kommentar zur Begründung).
-export default function PlayerFieldCard({ card, isAttacking = false, isHit = false, isDying = false }) {
+export default function PlayerFieldCard({ card, isAttacking = false, isHit = false, isDying = false, onPressStart, onPressEnd }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: card.id,
     data: { type: "playerFieldCard", card },
@@ -24,7 +24,7 @@ export default function PlayerFieldCard({ card, isAttacking = false, isHit = fal
       {...listeners}
       className={`player-card cursor-grab active:cursor-grabbing ${isAttacking ? "is-attacking" : ""} ${isHit ? "is-hit" : ""} ${isDying ? "is-dying" : ""}`}
     >
-      <CardFace card={card} />
+      <CardFace card={card} onPressStart={onPressStart} onPressEnd={onPressEnd} />
     </div>
   );
 }

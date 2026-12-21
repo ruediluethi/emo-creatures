@@ -7,7 +7,7 @@ import CardFace from "./CardFace.jsx";
 // bestimmte Kreatur erkennen. `isOver` kommt direkt aus dem Hook,
 // keine eigene App-State-Schicht nötig (jede Karte verwaltet ihren
 // eigenen Hover-Zustand selbst).
-export default function OpponentFieldCard({ card, isHit = false, isAttacking = false, isDying = false }) {
+export default function OpponentFieldCard({ card, isHit = false, isAttacking = false, isDying = false, onPressStart, onPressEnd }) {
   const { setNodeRef, isOver } = useDroppable({
     id: `opponent-${card.id}`,
     data: { type: "opponentCreature", card },
@@ -67,7 +67,7 @@ export default function OpponentFieldCard({ card, isHit = false, isAttacking = f
 
       }}
     >
-      <CardFace card={card} isOverOpponentCard={isOver} attackInfo={attackInfo} />
+      <CardFace card={card} isOverOpponentCard={isOver} attackInfo={attackInfo} onPressStart={onPressStart} onPressEnd={onPressEnd} />
     </div>
   );
 }

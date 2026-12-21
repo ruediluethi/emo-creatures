@@ -15,6 +15,8 @@ export default function Field({
   hitCardId = null, 
   attackingCardId = null,
   dyingCardId = null,
+  onPressStart = null,
+  onPressEnd = null,
  }) {
   const { setNodeRef, isOver } = useDroppable({ id: "field" });
 
@@ -47,7 +49,9 @@ export default function Field({
               card={card} 
               isAttacking={card.id === attackingCardId} 
               isHit={card.id === hitCardId} 
-              isDying={card.id === dyingCardId} 
+              isDying={card.id === dyingCardId}
+              onPressStart={onPressStart}
+              onPressEnd={onPressEnd}
             />
           </div>
         ))}

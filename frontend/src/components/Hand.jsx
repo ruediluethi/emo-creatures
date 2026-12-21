@@ -7,12 +7,12 @@ import DraggableHandCard from "./DraggableHandCard.jsx";
 // stattdessen über eine simple CSS-Keyframe-Animation (siehe
 // index.css, Klasse .card-enter) — die spielt automatisch beim
 // Einfügen ins DOM, ganz ohne JS-Timing-Abhängigkeiten.
-export default function Hand({ cards }) {
+export default function Hand({ cards, onPressStart, onPressEnd }) {
   return (
     <div className="flex items-end" style={{ minHeight: 134 }}>
       {cards.map((card, index) => (
         <div key={card.id} className="card-enter" style={{ marginLeft: index === 0 ? 0 : -60/*, zIndex: index*/ }}>
-          <DraggableHandCard card={card} />
+          <DraggableHandCard card={card} onPressStart={onPressStart} onPressEnd={onPressEnd} />
         </div>
       ))}
     </div>

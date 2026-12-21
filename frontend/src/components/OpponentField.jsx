@@ -10,6 +10,8 @@ export default function OpponentField({
   hitCardId = null, 
   attackingCardId = null,
   dyingCardId = null,
+  onPressStart = null,
+  onPressEnd = null,
 }) {
   return (
     <div className="flex min-h-[150px] w-full items-end justify-start py-7">
@@ -27,6 +29,8 @@ export default function OpponentField({
               isHit={card.id === hitCardId} 
               isAttacking={card.id === attackingCardId} 
               isDying={card.id === dyingCardId}
+              onPressStart={onPressStart}
+              onPressEnd={onPressEnd}
             />
           </div>
         ))}

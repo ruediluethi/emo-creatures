@@ -14,16 +14,17 @@ export default function CardFace({
 	style = {}, 
 	isDragging = false,
 	isOverOpponentCard = false,
-	attackInfo
+	attackInfo,
+	onPressStart = null,
+	onPressEnd = null
 }) {
-	const [isPressed, setIsPressed] = useState(false);
 	const pressTimeoutRef = useRef(null);
 	const pressStartRef = useRef(null);
 
 	const handlePressStart = (e) => {
 		pressStartRef.current = { x: e.clientX || e.touches?.[0]?.clientX, y: e.clientY || e.touches?.[0]?.clientY };
 		pressTimeoutRef.current = setTimeout(() => {
-			setIsPressed(true);
+			onPressStart?.(card);
 		}, LONG_PRESS_DURATION);
 	};
 
@@ -37,13 +38,13 @@ export default function CardFace({
 		);
 		if (distance > 10) {
 			clearTimeout(pressTimeoutRef.current);
-			setIsPressed(false);
+			pressStartRef.current = null;
 		}
 	};
 
 	const handlePressEnd = () => {
 		clearTimeout(pressTimeoutRef.current);
-		setIsPressed(false);
+		onPressEnd?.();
 		pressStartRef.current = null;
 	};
 
@@ -53,8 +54,8 @@ export default function CardFace({
 		};
 	}, []);
 
-	const scaledWidth = CARD_WIDTH * (isPressed ? 1.5 : 1);
-	const scaledHeight = CARD_HEIGHT * (isPressed ? 1.5 : 1);
+	const scaledWidth = CARD_WIDTH * 1;
+	const scaledHeight = CARD_HEIGHT * 1;
 
 	return (
 		<div
@@ -81,7 +82,7 @@ export default function CardFace({
 				),
 			transition: "box-shadow 120ms ease, background-color 120ms ease",
 			backgroundColor: isOverOpponentCard ? "rgb(192, 15, 34)" : "rgba(255, 255, 255, 0.0)",
-			zIndex: isPressed ? 99999 : "auto",
+			zIndex: "auto",
 			// objectFit: "cover",
 			...style,
 		}}

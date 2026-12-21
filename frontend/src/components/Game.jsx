@@ -5,7 +5,7 @@ import Field from "./Field.jsx";
 import OpponentField from "./OpponentField.jsx";
 import DeckButton from "./DeckButton.jsx";
 import DebugAddOpponentCardButton from "./DebugAddOpponentCardButton.jsx";
-import CardFace from "./CardFace.jsx";
+import CardFace, { CARD_HEIGHT, CARD_WIDTH } from "./CardFace.jsx";
 import { drawRandomCard } from "../data/cardTemplates.js";
 import { API_BASE } from "../App.jsx";
 
@@ -88,6 +88,9 @@ export default function Game({ gameId, playerName }) {
 	const [activeSource, setActiveSource] = useState(null); // "handCard" | "playerFieldCard"
 	const [isOverField, setIsOverField] = useState(false);
 	const [isOverOpponentCard, setIsOverOpponentCard] = useState(false);
+
+	// Long-press Modal
+	const [pressedCard, setPressedCard] = useState(null);
 
 
 
@@ -265,6 +268,8 @@ export default function Game({ gameId, playerName }) {
 						hitCardId={defenseFlashCardId}
 						attackingCardId={attackFlashCardId}
 						dyingCardId={opponentDyingCardId}
+						onPressStart={(card) => setPressedCard(card)}
+						onPressEnd={() => setPressedCard(null)}
 					/>
 				</div>
 
@@ -281,6 +286,8 @@ export default function Game({ gameId, playerName }) {
 						hitCardId={defenseFlashCardId}
 						attackingCardId={attackFlashCardId}
 						dyingCardId={playerDyingCardId}
+						onPressStart={(card) => setPressedCard(card)}
+						onPressEnd={() => setPressedCard(null)}
 					/>
 				</div>
 			</div>
@@ -288,7 +295,11 @@ export default function Game({ gameId, playerName }) {
 			{/* hand karten */}
 			<div className="fixed bottom-0 left-0 z-10 flex w-full items-end justify-between gap-6 px-3 py-3 pointer-events-none pb-6">
 				<div className="flex items-end justify-start pointer-events-auto">
-					<Hand cards={hand} />
+					<Hand 
+						cards={hand}
+						onPressStart={(card) => setPressedCard(card)}
+						onPressEnd={() => setPressedCard(null)}
+					/>
 				</div>
 				{/* <DeckButton onDraw={handleDraw} /> */}
 			</div>
@@ -310,6 +321,39 @@ export default function Game({ gameId, playerName }) {
 			) : null}
 			</DragOverlay>
 		</DndContext>
+
+		{/* Long-press Card Modal */}
+		{pressedCard && (
+			<div
+				className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+				onClick={() => setPressedCard(null)}
+				onTouchEnd={() => setPressedCard(null)}
+			>
+				<div
+					className="select-none"
+					onClick={(e) => e.stopPropagation()}
+					onTouchEnd={(e) => e.stopPropagation()}
+					style={{
+						width: CARD_WIDTH * 2,
+						height: CARD_HEIGHT * 2,
+						borderRadius: 16,
+						boxShadow: "0 20px 60px rgba(0,0,0,0.6)",
+						overflow: "hidden",
+					}}
+				>
+					<img
+						src={pressedCard.imageUrl}
+						alt={pressedCard.name}
+						draggable={false}
+						style={{
+							width: "100%",
+							height: "100%",
+							objectFit: "cover",
+						}}
+					/>
+				</div>
+			</div>
+		)}
 		</>
 	);
 }

@@ -6,7 +6,7 @@ import CardFace from "./CardFace.jsx";
 // Quelle blendet sich während des Ziehens aus (isDragging direkt aus
 // dem Hook), DragOverlay in App.jsx zeigt die Karte separat am
 // Zeiger. Keine eigene State-Schicht mehr obendrauf.
-export default function DraggableHandCard({ card }) {
+export default function DraggableHandCard({ card, onPressStart, onPressEnd }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: card.id,
     data: { type: "handCard", card },
@@ -24,7 +24,7 @@ export default function DraggableHandCard({ card }) {
       {...listeners}
       className="cursor-grab active:cursor-grabbing"
     >
-      <CardFace card={card} />
+      <CardFace card={card} onPressStart={onPressStart} onPressEnd={onPressEnd} />
     </div>
   );
 }
