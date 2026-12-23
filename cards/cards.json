@@ -233,4 +233,20 @@
             "advantage": 1
         }
     ]
+},{
+    "index": 9,
+    "name": "Zunggeist",
+    "type": ["gluecklich"],
+    "defense": 3,
+    "imageMultiply": true,
+    "fullArt": true,
+    "attacks": [
+        {
+            "name": "Versteckspiel",
+            "type": "gluecklich",
+            "damage": 3,
+            "energy": 0,
+            "advantage": 1
+        }
+    ]
 }]
