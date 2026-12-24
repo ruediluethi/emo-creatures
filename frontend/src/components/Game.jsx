@@ -376,10 +376,10 @@ export default function Game({ gameId, playerName }) {
 					e.stopPropagation();
 					setPressedCard(null);
 				}}
-				onTouchEnd={(e) => {
-					e.stopPropagation();
-					setPressedCard(null);
-				}}
+				// onTouchEnd={(e) => {
+				// 	e.stopPropagation();
+				// 	setPressedCard(null);
+				// }}
 			>
 				<div
 					className="select-none"
@@ -387,10 +387,10 @@ export default function Game({ gameId, playerName }) {
 						e.stopPropagation();
 						setPressedCard(null);
 					}}
-					onTouchEnd={(e) => {
-						e.stopPropagation();
-						setPressedCard(null);
-					}}
+					// onTouchEnd={(e) => {
+					// 	e.stopPropagation();
+					// 	setPressedCard(null);
+					// }}
 					style={{
 						// width: CARD_WIDTH * 2,
 						height: CARD_HEIGHT * 2,
