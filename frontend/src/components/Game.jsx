@@ -372,13 +372,25 @@ export default function Game({ gameId, playerName }) {
 		{pressedCard && (
 			<div
 				className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
-				onClick={(e) => e.stopPropagation()}
-				onTouchEnd={(e) => e.stopPropagation()}
+				onClick={(e) => {
+					e.stopPropagation();
+					setPressedCard(null);
+				}}
+				onTouchEnd={(e) => {
+					e.stopPropagation();
+					setPressedCard(null);
+				}}
 			>
 				<div
 					className="select-none"
-					onClick={() => setPressedCard(null)}
-					onTouchEnd={() => setPressedCard(null)}
+					onClick={(e) => {
+						e.stopPropagation();
+						setPressedCard(null);
+					}}
+					onTouchEnd={(e) => {
+						e.stopPropagation();
+						setPressedCard(null);
+					}}
 					style={{
 						// width: CARD_WIDTH * 2,
 						height: CARD_HEIGHT * 2,
