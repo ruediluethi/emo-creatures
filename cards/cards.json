@@ -214,7 +214,7 @@
 },{
     "index": 8,
     "name": "Samtange",
-    "type": ["gluecklich"],
+    "type": ["angeekelt"],
     "defense": 2,
     "imageMultiply": true,
     "attacks": [
@@ -245,6 +245,34 @@
             "name": "Versteckspiel",
             "type": "gluecklich",
             "damage": 3,
+            "energy": 0,
+            "advantage": 1
+        }
+    ]
+},{
+    "index": 10,
+    "name": "Norellies",
+    "type": ["gluecklich"],
+    "defense": 2,
+    "attacks": [
+        {
+            "name": "Zwirbler",
+            "type": "gluecklich",
+            "damage": 2,
+            "energy": 0,
+            "advantage": 2
+        }
+    ]
+},{
+    "index": 11,
+    "name": "Zwickzwack",
+    "type": ["wuetend"],
+    "defense": 3,
+    "attacks": [
+        {
+            "name": "Zwicker",
+            "type": "wuetend",
+            "damage": 1,
             "energy": 0,
             "advantage": 1
         }
