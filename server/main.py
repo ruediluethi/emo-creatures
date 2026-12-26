@@ -53,8 +53,11 @@ def new_game(payload: NewGameRequest, idempotency_key: str | None = Header(defau
         # random.seed(42)
         random.seed(int(time.time()))
 
-        player_a = Player(player_name, CardsPool.create_random_deck(100))
-        player_b = Bot("Bot", CardsPool.create_random_deck(100))
+        # player_a = Player(player_name, CardsPool.create_random_deck(10, [4]))
+        # player_b = Bot("Bot", CardsPool.create_random_deck(10, [8]))
+        player_a = Player(player_name, CardsPool.create_random_deck(10))
+        player_b = Bot("Bot", CardsPool.create_random_deck(10))
+
         return Game(player_a, player_b)
 
     game = repo.get_or_create_new_game(create_game, idempotency_key=idempotency_key)

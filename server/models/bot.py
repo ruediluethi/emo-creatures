@@ -36,7 +36,13 @@ class Bot(Player):
                 if not attack_result["defender_survived"]:
                     game.attack(creature.instance_id, target.instance_id, 0)
                     if game.check_if_current_player_has_won():
-                        game.log_action("lose", [creature.instance_id, target.instance_id, 0], attack_result)
+                        game.log_action("lose", [creature.instance_id, target.instance_id, 0], {
+                            "next_creature": next(
+                                (c for c in game.current_player.field if not c.cooldown),
+                                None
+                            )
+                        })
+                    break # otherwise the same card can attack twice
 
 
         # # but played card has cooldown, so search for another available attacker

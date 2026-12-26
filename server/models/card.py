@@ -166,12 +166,22 @@ class CardsPool:
         raise FileNotFoundError("cards.json not found")
 
     @classmethod
-    def create_random_deck(cls, size: int) -> list[CreatureCard]:
+    def create_random_deck(cls, size: int, card_indices: list[int] = None) -> list[CreatureCard]:
         raw_cards = cls._load_cards()
-        return [
-            CreatureCard.from_dict(random.choice(raw_cards))
-            for _ in range(size)
-        ]
+
+        if card_indices is None:
+            card_indices = list(range(len(raw_cards)))
+
+        new_deck = []
+        for _ in range(size):
+            new_deck.append(CreatureCard.from_dict(raw_cards[random.choice(card_indices)]))
+
+        return new_deck
+
+        # return [
+        #     CreatureCard.from_dict(random.choice(raw_cards))
+        #     for _ in range(size)
+        # ]
     
     @classmethod
     def get_all_cards(cls) -> list[dict]:

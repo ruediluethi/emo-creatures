@@ -45,6 +45,7 @@ async function fetchAction(gameId, action) {
 					opponentField: (action.result.opponent_field ?? []).map(mapField),
 					attackerSurvived: action.result.attacker_survived,
 					defenderSurvived: action.result.defender_survived,
+					nextCreature: action.result.next_creature,
 				},
 			})),
 		];
@@ -159,8 +160,15 @@ export default function Game({ gameId, playerName }) {
 				await new Promise(resolve => setTimeout(resolve, 1000));
 
 			}else if (action.action === "lose") {
+
+				setAttackFlashCardId(action.result.nextCreature?.instance_id ?? null);
+				window.setTimeout(() => {
+					setAttackFlashCardId(null);
+				}, ATTACK_ANIMATION_DURATION);
+				await new Promise(resolve => setTimeout(resolve, ATTACK_ANIMATION_DURATION/2));
+
 				setGameIsLost(true);
-				break;
+				return;
 
 			}else if (action.action === "end_turn") {
 				setTurnNumber(action.turnNumber);
@@ -222,7 +230,6 @@ export default function Game({ gameId, playerName }) {
 			if (!card) return;
 			// set it hard first
 			setHand((prev) => prev.filter((c) => c.id !== active.id));
-			console.log(card)
 			setField((prev) => [...prev, {
 				...card,
 				coolDown: true
@@ -421,7 +428,7 @@ export default function Game({ gameId, playerName }) {
 				onTouchEnd={(e) => e.stopPropagation()}
 				style={{
 					backgroundColor: "rgba(0, 148, 71, 1.0)",
-					animation: "fade-in 1s ease-out"
+					animation: "fade-in 500ms ease-out"
 				}}
 			>
 				<div

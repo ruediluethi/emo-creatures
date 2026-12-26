@@ -4,28 +4,7 @@
     "type": ["wuetend"],
     "defense": 1,
     "imageMultiply": true,
-    "attacks": [
-        {
-            "name": "Grummler",
-            "type": "wuetend",
-            "damage": 3,
-            "energy": 0,
-            "advantage": 1
-        },
-        {
-            "name": "Stampfer",
-            "type": "wuetend",
-            "damage": 2,
-            "energy": 2,
-            "advantage": 1
-        }
-    ]
-},{
-    "index": 1,
-    "name": "Kruggler",
-    "type": ["wuetend"],
-    "defense": 1,
-    "imageMultiply": true,
+    "illustrator": "Ruedi",
     "attacks": [
         {
             "name": "Grummler",
@@ -47,6 +26,7 @@
     "name": "Robi",
     "type": ["neutral_ungluecklich"],
     "defense": 2,
+    "illustrator": "Maxi",
     "attacks": [
         {
             "name": "Blitz",
@@ -78,6 +58,7 @@
     "name": "Robo",
     "type": ["neutral_gluecklich"],
     "defense": 3,
+    "illustrator": "Maxi",
     "attacks": [
         {
             "name": "Funken",
@@ -109,6 +90,7 @@
     "name": "Robella",
     "type": ["neutral_gluecklich"],
     "defense": 2,
+    "illustrator": "Nora",
     "attacks": [
         {
             "name": "Funken",
@@ -131,6 +113,7 @@
     "type": ["gluecklich"],
     "defense": 1,
     "imageMultiply": true,
+    "illustrator": "Ruedi",
     "attacks": [
         {
             "name": "Walzer",
@@ -153,6 +136,7 @@
     "type": ["angeekelt"],
     "defense": 1,
     "imageMultiply": true,
+    "illustrator": "Maxi",
     "attacks": [
         {
             "name": "Flügelschlag",
@@ -184,6 +168,7 @@
     "name": "Schleggdrach",
     "type": ["angeekelt"],
     "defense": 3,
+    "illustrator": "Maxi",
     "imageMultiply": true,
     "attacks": [
         {
@@ -216,6 +201,7 @@
     "name": "Samtange",
     "type": ["angeekelt"],
     "defense": 2,
+    "illustrator": "Maxi",
     "imageMultiply": true,
     "attacks": [
         {
@@ -240,6 +226,7 @@
     "defense": 3,
     "imageMultiply": true,
     "fullArt": true,
+    "illustrator": "Maxi",
     "attacks": [
         {
             "name": "Versteckspiel",
@@ -254,6 +241,7 @@
     "name": "Norellies",
     "type": ["gluecklich"],
     "defense": 2,
+    "illustrator": "Nora",
     "attacks": [
         {
             "name": "Zwirbler",
@@ -268,6 +256,7 @@
     "name": "Zwickzwack",
     "type": ["wuetend"],
     "defense": 3,
+    "illustrator": "Ruedi",
     "attacks": [
         {
             "name": "Zwicker",
