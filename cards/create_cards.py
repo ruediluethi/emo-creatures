@@ -123,7 +123,7 @@ for idx, card in enumerate(cards):
     draw.text((result.size[0]-300+105, 1160+40), f"{card['defense']}", font=lato_title_name, fill=(0, 0, 0, 255))
 
 
-    for idx, attack in enumerate(attacks):
+    for idx, attack in enumerate(attacks[0:1]):
         y_pos = 1565 + idx*225
         if idx == 1:
             attack_img_path = assets_dir / "lade_attacke.png"
