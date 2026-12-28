@@ -14,6 +14,15 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Karten generieren
+        run: |
+          pip install -r cards/requirements.txt
+          python cards/create_cards.py
+
       - uses: actions/setup-node@v6
         with:
           node-version: 24
